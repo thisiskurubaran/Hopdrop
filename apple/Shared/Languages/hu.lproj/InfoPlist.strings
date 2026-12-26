@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "A Hopdrop megkeresi a többi eszközödet ezen a hálózaton, és csatlakozik hozzájuk.";
+NSDownloadsFolderUsageDescription = "A fogadott fájlok a Letöltések mappába kerülnek.";
+NSPhotoLibraryAddUsageDescription = "A fogadott képeket és videókat a Fotókba menti.";
+NSCameraUsageDescription = "A többi eszközödön megjelenő kódok beolvasása.";

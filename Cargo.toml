@@ -1,0 +1,7 @@
+[workspace]
+members = ["core", "cli", "bridge"]
+resolver = "3"
+
+# Hashing is far too slow without optimisation; the rest compiles faster as is.
+[profile.dev.package.blake3]
+opt-level = 3

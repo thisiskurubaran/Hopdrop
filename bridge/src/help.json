@@ -1,0 +1,110 @@
+[
+  {
+    "id": "troubleshoot",
+    "title": "Troubleshooting",
+    "sections": [
+      {
+        "title": "A device doesn’t show up",
+        "text": "Open Hopdrop on it, and make sure both devices are on the same Wi-Fi network. Then search again. If it still doesn’t show up, enter its address: the other device shows it in Settings, under This Device."
+      },
+      {
+        "title": "No device shows up at all",
+        "text": "Guest and hotel networks often keep devices apart. Use a home network or a phone’s hotspot, or show a code and scan it. Codes also work between different networks, unless “Local network only” is on."
+      },
+      {
+        "title": "It uses the wrong network",
+        "text": "With a VPN, or with Wi-Fi and a cable at once, choose the network in Settings, under Advanced. It decides where web links open and where Hopdrop searches."
+      },
+      {
+        "title": "The other device can’t send to this one",
+        "text": "Check that “Receiving” is on in Settings. Only one transfer runs at a time, so stop any other first. Every device needs the same version of Hopdrop."
+      },
+      {
+        "title": "A firewall is in the way",
+        "text": "Allow Hopdrop in the firewall. If it needs a port number, choose a fixed port in Settings, under Advanced, and allow it for TCP and UDP. Also allow TCP 53418, which is used to find devices."
+      },
+      {
+        "title": "A transfer stopped",
+        "text": "Send the same files again. Hopdrop continues where it stopped. On an iPhone, keep Hopdrop on the screen during a transfer."
+      },
+      {
+        "title": "The browser warns about a web link",
+        "text": "That is expected for encrypted links. Hopdrop makes its own certificate, which no browser knows. Continue if the address matches the one that Hopdrop shows."
+      }
+    ]
+  },
+  {
+    "id": "sending",
+    "title": "Ways to Send",
+    "sections": [
+      {
+        "title": "To one device",
+        "text": "Choose what to send, then tap a device. It asks the other person before anything is sent."
+      },
+      {
+        "title": "To several devices",
+        "text": "Choose what to send, then Select, then the devices. Each one accepts or declines for itself."
+      },
+      {
+        "title": "With a code",
+        "text": "Show a code and scan it with Hopdrop on the other device. This works on any network and also pairs the two devices."
+      },
+      {
+        "title": "With a web link",
+        "text": "For devices without Hopdrop. They open the link in a browser on the same network and download the files."
+      },
+      {
+        "title": "Receiving through a link",
+        "text": "The other way round: open a link in a browser on any device, and send files or text to this one."
+      }
+    ]
+  },
+  {
+    "id": "privacy",
+    "title": "Privacy",
+    "sections": [
+      {
+        "title": "Your files",
+        "text": "Files and text go from device to device. Every connection between Hopdrop apps is encrypted from end to end, and every file is checked after it arrives. Hopdrop keeps no copies elsewhere."
+      },
+      {
+        "title": "Outside servers",
+        "text": "To connect devices on different networks, Hopdrop uses public servers run by the makers of iroh. They see device IDs and network addresses, but not names or contents. If no direct connection is possible, encrypted data passes through them. “Local network only” turns all of this off."
+      },
+      {
+        "title": "People nearby",
+        "text": "Others on your network can see this device’s name, type and model while Receiving is on."
+      },
+      {
+        "title": "Web links",
+        "text": "Without encryption, others on the network could read what passes through a web link. Turn on encryption, or use links only on networks you trust."
+      },
+      {
+        "title": "No tracking",
+        "text": "Hopdrop has no account, no ads and no statistics."
+      }
+    ]
+  },
+  {
+    "id": "changes",
+    "title": "What’s New",
+    "sections": [
+      {
+        "title": "Send",
+        "text": "• Send photos, folders, text, the clipboard and apps together\n• Send to several devices at once\n• Favorites, and finding devices by address\n• Web links with a PIN and approval\n• Hopdrop continues where it stopped"
+      },
+      {
+        "title": "Receive",
+        "text": "• Receive through a link, from any browser\n• Accept only some files, and rename them first\n• Accept from known devices without asking\n• Choose where files are saved\n• A list of what you received\n• Pictures and videos go to Photos or the gallery\n• Accept from everyone, or turn receiving off"
+      },
+      {
+        "title": "Privacy",
+        "text": "• Every connection between Hopdrop apps is encrypted from end to end, and every file is checked after it arrives\n• Encrypted web links, and your own PIN for them\n• A PIN for new devices that want to send to you\n• Hopdrop has no account, no ads and no statistics"
+      },
+      {
+        "title": "Settings",
+        "text": "• Hopdrop in more than 30 languages\n• Any main color\n• Name, type and model of this device\n• Theme, color and animation settings\n• Fixed port, choice of network and search time\n• Troubleshooting and explanations\n• On the Mac: “Hopdrop” in the share menu of other apps, keys to accept or decline, and opening at login"
+      }
+    ]
+  }
+]

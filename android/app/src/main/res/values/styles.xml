@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#2746E8</color>
+    <!-- Only seen before the first frame. Compose draws everything after that. -->
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.Light.NoActionBar" />
+</resources>

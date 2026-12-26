@@ -1,0 +1,17 @@
+target/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/
+android/local.properties
+apple/build/
+apple/Hopdrop.xcodeproj/
+apple/*-Info.plist
+apps/
+windows/**/bin/
+windows/**/obj/
+.DS_Store
+android/.idea/
+# Signing keys stay private.
+*.jks
+*.keystore

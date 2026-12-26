@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop bu ağdaki diğer cihazlarınızı bulup bağlanır.";
+NSDownloadsFolderUsageDescription = "Alınan dosyalar İndirilenler’e kaydedilir.";
+NSPhotoLibraryAddUsageDescription = "Aldığınız resim ve videoları Fotoğraflar’a kaydeder.";
+NSCameraUsageDescription = "Diğer cihazlarınızın gösterdiği kodları tarayın.";

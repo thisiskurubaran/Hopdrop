@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop इस नेटवर्क पर आपके दूसरे डिवाइस ढूंढता है और उनसे कनेक्ट करता है।";
+NSDownloadsFolderUsageDescription = "मिली हुई फ़ाइलें डाउनलोड में सेव होती हैं।";
+NSPhotoLibraryAddUsageDescription = "आपको मिले फ़ोटो और वीडियो Photos में सेव करता है।";
+NSCameraUsageDescription = "आपके दूसरे डिवाइस पर दिखाए गए कोड स्कैन करें।";

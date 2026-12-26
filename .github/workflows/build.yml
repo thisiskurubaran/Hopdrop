@@ -1,0 +1,38 @@
+name: Build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  command-line:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - run: cargo build --release -p hopdrop
+      # Hosted machines may block multicast, so skip the tests that need discovery.
+      - run: cargo test -p hopdrop-core -- --skip nearby
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hopdrop-${{ matrix.os }}
+          path: |
+            target/release/hopdrop
+            target/release/hopdrop.exe
+
+  windows-app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: cargo build --release -p hopdrop-bridge
+      - run: dotnet publish windows/Hopdrop -c Release -p:Platform=x64 -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hopdrop-windows-app
+          path: out

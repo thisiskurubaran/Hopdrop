@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop 會在此網路上尋找並連接你的其他裝置。";
+NSDownloadsFolderUsageDescription = "接收的檔案會儲存在「下載項目」中。";
+NSPhotoLibraryAddUsageDescription = "將你收到的圖片和影片儲存到「照片」。";
+NSCameraUsageDescription = "掃描你其他裝置上顯示的行動條碼。";

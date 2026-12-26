@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop finner og kobler til de andre enhetene dine på dette nettverket.";
+NSDownloadsFolderUsageDescription = "Mottatte filer arkiveres i Nedlastinger.";
+NSPhotoLibraryAddUsageDescription = "Arkiverer bilder og videoer du mottar, i Bilder.";
+NSCameraUsageDescription = "Skann koder som de andre enhetene dine viser.";

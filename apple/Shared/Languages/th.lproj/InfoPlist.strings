@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop ค้นหาและเชื่อมต่อกับอุปกรณ์อื่นของคุณในเครือข่ายนี้";
+NSDownloadsFolderUsageDescription = "ไฟล์ที่ได้รับจะบันทึกไว้ในดาวน์โหลด";
+NSPhotoLibraryAddUsageDescription = "บันทึกรูปภาพและวิดีโอที่คุณได้รับลงในรูปภาพ";
+NSCameraUsageDescription = "สแกนโค้ดที่แสดงโดยอุปกรณ์อื่นของคุณ";

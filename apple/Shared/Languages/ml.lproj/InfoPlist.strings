@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop ഈ നെറ്റ്‌വർക്കിലെ നിങ്ങളുടെ മറ്റ് ഉപകരണങ്ങൾ കണ്ടെത്തി കണക്റ്റ് ചെയ്യുന്നു.";
+NSDownloadsFolderUsageDescription = "ലഭിച്ച ഫയലുകൾ Downloads-ൽ സേവ് ചെയ്യും.";
+NSPhotoLibraryAddUsageDescription = "നിങ്ങൾക്ക് ലഭിക്കുന്ന ചിത്രങ്ങളും വീഡിയോകളും Photos-ൽ സേവ് ചെയ്യുന്നു.";
+NSCameraUsageDescription = "നിങ്ങളുടെ മറ്റ് ഉപകരണങ്ങൾ കാണിക്കുന്ന കോഡുകൾ സ്കാൻ ചെയ്യാൻ.";
