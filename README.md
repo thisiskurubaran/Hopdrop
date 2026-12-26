@@ -1,13 +1,18 @@
-# Hopdrop (prototype)
+# Hopdrop
 
 Send files, folders and text between Macs, iPhones, Android phones and Windows
 PCs, on the same network or not. Dropped transfers continue where they stopped.
+
+Free and open source under the [MIT license](LICENSE). No account, no ads, no
+statistics. Website, privacy policy and help: https://thisiskurubaran.github.io/Hopdrop/
+
+This is version 0.1, an early version: see [Known limits](#known-limits).
 
 The logo is in `brand/`: an "h" whose arch is the hop, and a dot for the drop.
 
 ## Use it
 
-Built apps are in `apps/`:
+The build scripts below put finished apps into `apps/`:
 
 - `Hopdrop.app`: the Mac app (Apple silicon, macOS 15 or later). It keeps
   receiving from the menu bar after its window is closed.
@@ -114,7 +119,8 @@ from it again. It also sets the signing team, whose account needs the app group
 
 ## Build the Windows app
 
-The app in `windows/` has not been compiled or run yet, so expect to fix things.
+The app in `windows/` compiles on GitHub but has never been run, so expect to fix
+things.
 On Windows, with the .NET 10 SDK and Rust:
 
     cargo build --release -p hopdrop-bridge
@@ -133,6 +139,8 @@ On Windows, with the .NET 10 SDK and Rust:
 - `windows/`: the Windows app. `MainWindow.xaml` holds the pages, `Sending.cs`,
   `Receiving.cs`, `Transfer.cs` and `Settings.cs` what they do, `App.xaml` the colors,
   `Art.cs` the drawings.
+- `site/`: the website.
+- `store/`: texts and pictures for the app stores.
 - `lang/`: the translations, one file per language. Run `python3 lang/update.py`
   after changing any text: it lists what a language lacks.
 
@@ -156,8 +164,8 @@ On Windows, with the .NET 10 SDK and Rust:
 - The Android app's new screens have been drawn with sample data and checked by
   eye, but not tried on a phone.
 - The automatic tests for iPhone and iPad run in the simulator.
-- The Linux and Windows command lines pass the compiler's checks but have not been
-  built or run. `.github/workflows/build.yml` does both once this is on GitHub.
+- The Linux and Windows command lines are built and tested on GitHub
+  (`.github/workflows/build.yml`), but have not been tried by hand.
 - The Mac app is not notarized, so other Macs will warn before opening it.
 - iPhones need Apple's multicast permission to find nearby devices. Without it,
   use codes. iOS also pauses transfers soon after the app leaves the screen.
@@ -175,3 +183,8 @@ On Windows, with the .NET 10 SDK and Rust:
   needs its own relay or a paid one.
 - By default, iroh's public servers see device IDs and IP addresses, though not
   file names or contents.
+
+## Take part
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems by email, as
+[SECURITY.md](SECURITY.md) explains.

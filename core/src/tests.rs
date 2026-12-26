@@ -351,14 +351,16 @@ async fn http_as(method: &str, url: &str, path: &str, extra: &str) -> (String, V
 #[tokio::test(flavor = "multi_thread")]
 async fn browser_link_downloads_and_resumes() {
     let s = setup(2_500_000).await;
-    std::fs::write(s.dir.path().join("<b>.txt"), b"x").unwrap();
-    let inputs = ["movie.bin", "<b>.txt"].map(|n| Input::Path(s.dir.path().join(n)));
+    // Windows allows no angle brackets in file names.
+    let (odd, escaped) = if cfg!(windows) { ("a&b.txt", "a&amp;b") } else { ("<b>.txt", "&lt;b&gt;") };
+    std::fs::write(s.dir.path().join(odd), b"x").unwrap();
+    let inputs = ["movie.bin", odd].map(|n| Input::Path(s.dir.path().join(n)));
     let offered = Offered::prepare(inputs.into()).await.unwrap();
     let link = WebLink::share([127, 0, 0, 1].into(), offered, LinkOptions::default()).await.unwrap();
 
     let (_, page) = http(&link.url, "", "").await;
     let page = String::from_utf8(page).unwrap();
-    assert!(page.contains("movie.bin") && page.contains("&lt;b&gt;") && !page.contains("<b>"));
+    assert!(page.contains("movie.bin") && page.contains(escaped) && !page.contains(odd));
 
     // The page speaks the browser's language.
     let (head, page) = http(&link.url, "", "Accept-Language: ar-EG,en;q=0.5\r\n").await;

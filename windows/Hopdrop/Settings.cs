@@ -56,7 +56,7 @@ public sealed partial class MainWindow
     {
         if (commands > 0 || box.IsDropDownOpen) return;
         var wanted = box.Items.OfType<ComboBoxItem>().FirstOrDefault(item => (string)item.Tag == tag);
-        if (box.SelectedItem == wanted) return;
+        if (ReferenceEquals(box.SelectedItem, wanted)) return;
         matching = true;
         box.SelectedItem = wanted;
         matching = false;
