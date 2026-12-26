@@ -53,4 +53,4 @@ First release.
 | Advertising ID | No | Not used |
 | Foreground service: data sync | Yes | Keeps a transfer that the user started going while the app is in the background. Google asks for a short video of this |
 | Data collected | To decide with you | iroh's public servers see device IDs and IP addresses when "Local network only" is off. Files are end-to-end encrypted |
-| Privacy policy | Needed (web address) | The app uses the camera. Draft: `privacy.html` |
+| Privacy policy | https://thisiskurubaran.github.io/Hopdrop/privacy/ | The source is `site/privacy/index.html` |

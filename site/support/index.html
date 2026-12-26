@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hopdrop help and support</title>
+    <meta name="description" content="Fixes for common problems with Hopdrop, and how to reach the people who make it." />
+    <link rel="canonical" href="https://thisiskurubaran.github.io/Hopdrop/support/" />
+    <!--head-->
+  </head>
+  <body>
+    <!--header-->
+    <main id="main" class="paper">
+      <div class="paper-head">
+        <h1>Help</h1>
+        <p>Most problems come down to the network. If nothing here helps, write to <a href="mailto:thisiskurubaran@gmail.com">thisiskurubaran@gmail.com</a>.</p>
+      </div>
+      <div class="paper-body">
+        <nav class="paper-nav" aria-label="On this page">
+          <a href="#problems">When something doesn’t work</a>
+          <a href="#limits">Known limits of version 0.1</a>
+          <a href="#bug">Report a bug</a>
+          <a href="#security">Report a security problem</a>
+          <a href="#data">Your data</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="text">
+          <h2 id="problems">When something doesn’t work</h2>
+          <h3 id="a-device-doesnt-show-up">A device doesn’t show up</h3>
+          <p>Open Hopdrop on it, and make sure both devices are on the same Wi-Fi network. Then search again. If it still doesn’t show up, enter its address: the other device shows it in Settings, under This Device. On an iPhone or iPad, finding nearby devices also needs a permission from Apple that this version doesn’t have yet. Until then, use a code.</p>
+          <h3 id="no-device-shows-up-at-all">No device shows up at all</h3>
+          <p>Guest and hotel networks often keep devices apart. Use a home network or a phone’s hotspot, or show a code and scan it. Codes also work between different networks, unless “Local network only” is on.</p>
+          <h3 id="it-uses-the-wrong-network">It uses the wrong network</h3>
+          <p>With a VPN, or with Wi-Fi and a cable at once, choose the network in Settings, under Advanced. It decides where web links open and where Hopdrop searches.</p>
+          <h3 id="the-other-device-cant-send-to-this-one">The other device can’t send to this one</h3>
+          <p>Check that “Receiving” is on in Settings. Only one transfer runs at a time, so stop any other first. Every device needs the same version of Hopdrop.</p>
+          <h3 id="a-firewall-is-in-the-way">A firewall is in the way</h3>
+          <p>Allow Hopdrop in the firewall. If it needs a port number, choose a fixed port in Settings, under Advanced, and allow it for TCP and UDP. Also allow TCP 53418, which is used to find devices.</p>
+          <h3 id="a-transfer-stopped">A transfer stopped</h3>
+          <p>Send the same files again. Hopdrop continues where it stopped. On an iPhone, keep Hopdrop on the screen during a transfer.</p>
+          <h3 id="the-browser-warns-about-a-web-link">The browser warns about a web link</h3>
+          <p>That is expected for encrypted links. Hopdrop makes its own certificate, which no browser knows. Continue if the address matches the one that Hopdrop shows.</p>
+          <h2 id="limits">Known limits of version 0.1</h2>
+          <ul>
+          <li>One transfer runs at a time.</li>
+          <li>A phone can only be offered something while Hopdrop is open on it.</li>
+          <li>Folders sent from a phone can have up to 800 files. Empty folders are skipped.</li>
+          <li>Uploads from a browser start over if they are cut off.</li>
+          <li>The Mac app isn’t notarized, so other Macs warn before opening it.</li>
+          <li>The translations were made by an AI and haven’t been checked by native speakers.</li>
+          </ul>
+          <h2 id="bug">Report a bug</h2>
+          <p><a href="https://github.com/thisiskurubaran/Hopdrop/issues">Open an issue on GitHub</a>, or send an email. It helps to know:</p>
+          <ul>
+          <li>which devices and system versions you used,</li>
+          <li>what you did, what you expected, and what happened,</li>
+          <li>the message Hopdrop showed, if any.</li>
+          </ul>
+          <p>Issues are public, so leave out private file names and addresses.</p>
+          <h2 id="security">Report a security problem</h2>
+          <p>Please don’t open a public issue for it. Write to <a href="mailto:thisiskurubaran@gmail.com">thisiskurubaran@gmail.com</a>, and allow time for a fix before you publish the details.</p>
+          <h2 id="data">Your data</h2>
+          <p>You have no account with Hopdrop, so there is none to delete. The privacy policy explains <a href="/Hopdrop/privacy/#delete">how to remove what the app keeps on your device</a>.</p>
+          <h2 id="contact">Contact</h2>
+          <p><a href="mailto:thisiskurubaran@gmail.com">thisiskurubaran@gmail.com</a></p>
+        </div>
+      </div>
+    </main>
+    <!--footer-->
+  </body>
+</html>

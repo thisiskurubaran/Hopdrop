@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hopdrop privacy policy</title>
+    <meta name="description" content="What the Hopdrop app reads, stores and shares, with whom, and how to delete it." />
+    <link rel="canonical" href="https://thisiskurubaran.github.io/Hopdrop/privacy/" />
+    <!--head-->
+  </head>
+  <body>
+    <!--header-->
+    <main id="main" class="paper">
+      <div class="paper-head">
+        <h1>Privacy policy</h1>
+        <p>For the app Hopdrop (app.hopdrop.in) on Android, iPhone, iPad, Mac, Windows and the command line, and for this website.</p>
+        <p>Effective December 27, 2026</p>
+      </div>
+      <div class="paper-body">
+        <nav class="paper-nav" aria-label="On this page">
+          <a href="#short">In short</a>
+          <a href="#who">Who is responsible</a>
+          <a href="#access">What the app reads, and why</a>
+          <a href="#sharing">What is shared, and with whom</a>
+          <a href="#local">“Local network only”</a>
+          <a href="#security">Security</a>
+          <a href="#permissions">Permissions</a>
+          <a href="#kept">What is kept on your device</a>
+          <a href="#children">Children</a>
+          <a href="#website">This website</a>
+          <a href="#changes">Changes</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="text">
+          <h2 id="short">In short</h2>
+          <div class="key">
+          <ul>
+          <li>Hopdrop sends what you choose to the devices you choose. The Hopdrop project receives none of it, and runs no servers.</li>
+          <li>There is no account, no advertising, no analytics and no tracking. Nothing is sold.</li>
+          <li>To connect devices, the app uses servers run by another company, n0. They see your device’s ID and IP address, but not your files or their names. “Local network only” switches them off.</li>
+          <li>Web links are only encrypted if you turn on “Encrypt”.</li>
+          </ul>
+          </div>
+          <h2 id="who">Who is responsible</h2>
+          <p>Hopdrop is an open-source app made by the Hopdrop project (“we”). For any question about privacy, write to <a href="mailto:thisiskurubaran@gmail.com">thisiskurubaran@gmail.com</a>.</p>
+          <h2 id="access">What the app reads, and why</h2>
+          <table class="stack">
+          <thead><tr><th>Data</th><th>What for</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Files, folders, photos and videos you pick</th><td>To send them to the devices you choose. Hopdrop doesn’t look through your other files or your photo library.</td></tr>
+          <tr><th scope="row">Text you type, and the clipboard</th><td>To send it. Hopdrop reads the clipboard only when you tap Paste.</td></tr>
+          <tr><th scope="row">Installed apps (Android)</th><td>If you open “Apps”, Hopdrop shows the apps you installed, so that you can pick one to send. The list stays on your device. Only an app you pick is sent.</td></tr>
+          <tr><th scope="row">Device name, type and model</th><td>So that others recognize your device. You can change all three in Settings.</td></tr>
+          <tr><th scope="row">Network addresses</th><td>To find other devices and connect to them.</td></tr>
+          <tr><th scope="row">Camera picture</th><td>To read a code while the scanner is open. The picture is not stored or sent.</td></tr>
+          </tbody>
+          </table>
+          <p>Hopdrop creates a random key pair on your device. Its public half is the <strong>device ID</strong>, which other devices use to recognize yours. It isn’t made from your name, phone number, advertising ID or hardware.</p>
+          <h2 id="sharing">What is shared, and with whom</h2>
+          <h3>Devices you send to or receive from</h3>
+          <p>The other device gets what you send, with file names and sizes, along with your device’s name, device ID and network addresses. File names and sizes are part of the question it is asked, so they arrive before the other person accepts.</p>
+          <h3>Devices on your network</h3>
+          <p>While Hopdrop runs, it announces your device ID and network address on the local network, so that nearby devices can find yours. Hopdrop on another device can then ask for your device’s name, type and model. The app may also ask your router to open a port, so that direct connections work better.</p>
+          <p>If you turn “Receiving” off, other people’s Hopdrop no longer lists your device, and nobody can offer it anything. The announcement continues, though, and a modified app could still ask for the name. To stop it completely, quit Hopdrop.</p>
+          <h3>n0, for connecting devices</h3>
+          <p>Hopdrop connects devices with iroh, a networking library made by n0. Unless “Local network only” is on, the app uses public servers that n0 runs:</p>
+          <ul>
+          <li><strong>A lookup server</strong> (dns.iroh.link). The app publishes your device ID there, with the address of the relay server it uses, but not your IP addresses. Anyone who knows a device ID can look this up. To find another device, the app asks for that device’s ID.</li>
+          <li><strong>Relay servers.</strong> Your device stays connected to one, so that others can reach it. Relays help two devices connect directly. If no direct connection works, the encrypted data passes through them. They can tell which device IDs are connected and how much data passes, but they can’t read file names, contents or your device’s name.</li>
+          </ul>
+          <p>Like every server, these see the IP address that connects to them. n0 decides what is logged and for how long. See n0’s <a href="https://docs.iroh.computer/concepts/security-privacy">explanation of security and privacy</a> and its <a href="https://www.iroh.computer/legal">legal page</a>.</p>
+          <h3>DNS providers</h3>
+          <p>The app also looks up devices and n0’s servers through DNS, the internet’s address book. Such a request can contain the ID of the device you want to reach, and is usually not encrypted, so your DNS provider and others on the way can see it. This is normally the provider your network uses. If that one doesn’t answer, the app asks public DNS servers of Cloudflare, Google or Quad9.</p>
+          <h3>Visitors of a web link</h3>
+          <p>If you share a web link, anyone who has it and can reach your device on the network can open it. You can add a PIN or approve each visitor. Hopdrop shows you a visitor’s type of device and IP address. With a PIN or approval, the page sets one cookie in the visitor’s browser to let them in. It is read only by your device.</p>
+          <h3>Nobody else</h3>
+          <p>We don’t sell data or share it for advertising. The app contains no advertising or analytics software.</p>
+          <h2 id="local">“Local network only”</h2>
+          <p>With this setting on, Hopdrop contacts no lookup or relay server. Devices on the same network still find each other. Devices on other networks can’t be reached.</p>
+          <h2 id="security">Security</h2>
+          <ul>
+          <li>Connections between Hopdrop apps are encrypted from end to end, whether direct or through a relay, and each file is checked after it arrives.</li>
+          <li><strong>Two things are not encrypted.</strong> A web link uses plain HTTP unless you turn on “Encrypt”: others on the network could then read the files and the PIN. And DNS requests, described above.</li>
+          <li>With “Encrypt” on, the browser shows a warning, because the certificate was made by your own device.</li>
+          <li>A nearby device can call itself anything. When it matters who it is, pair with a code.</li>
+          <li>Hopdrop’s security has not been reviewed by an outside expert.</li>
+          </ul>
+          <h2 id="permissions">Permissions</h2>
+          <h3>Android</h3>
+          <table class="stack">
+          <thead><tr><th>Permission</th><th>Why</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Camera</th><td>To scan codes. Asked when you first scan. You can paste a code instead.</td></tr>
+          <tr><th scope="row">Notifications</th><td>To show the progress of a transfer. Asked when you start one, on Android 13 and later.</td></tr>
+          <tr><th scope="row">Storage</th><td>Only on Android 9 and older, to save what you receive.</td></tr>
+          <tr><th scope="row">Network and Wi-Fi state, multicast</th><td>To find nearby devices and connect. Android grants these without asking.</td></tr>
+          <tr><th scope="row">Foreground service, keeping awake</th><td>To finish a transfer while the app is in the background. Android grants these without asking.</td></tr>
+          </tbody>
+          </table>
+          <h3>iPhone, iPad and Mac</h3>
+          <table class="stack">
+          <thead><tr><th>Permission</th><th>Why</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Local network</th><td>To find and connect to your other devices.</td></tr>
+          <tr><th scope="row">Camera (iPhone, iPad)</th><td>To scan codes. You can paste a code instead.</td></tr>
+          <tr><th scope="row">Add to Photos (iPhone, iPad)</th><td>To save pictures and videos you receive. Hopdrop can only add, not look at your library. You can turn this off in Hopdrop’s settings.</td></tr>
+          <tr><th scope="row">Downloads folder (Mac)</th><td>To save what you receive.</td></tr>
+          </tbody>
+          </table>
+          <p>You can say no to any of these, or change your mind later in the system’s settings. Only the feature that needs it stops working.</p>
+          <h2 id="kept">What is kept on your device</h2>
+          <p>All of this stays on your device. It has no time limit: it stays until you delete it.</p>
+          <table class="stack">
+          <thead><tr><th>Kept</th><th>How to delete it</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Files you received</th><td>Delete them like any other file. They stay when you remove the app, except on iPhone and iPad, where files in Hopdrop’s own folder go with it.</td></tr>
+          <tr><th scope="row">The “Received” list: the last 100 items with their name, sender, size, time and place, and texts you received</th><td>Remove an entry or tap Clear. Settings can turn the list off. Items from a browser are listed with its IP address.</td></tr>
+          <tr><th scope="row">Paired devices and favorites, with their name, ID and last network address</th><td>Remove them in the app.</td></tr>
+          <tr><th scope="row">Settings, PINs you chose, and your device’s key</th><td>Remove the app’s data, as described below.</td></tr>
+          <tr><th scope="row">Unfinished downloads, so that they can continue</th><td>They are removed when the transfer is completed. Otherwise they stay in a hidden folder whose name starts with “.hopdrop-”, in the folder where files are saved. On Android, clearing the app’s storage deletes them.</td></tr>
+          </tbody>
+          </table>
+          <h3 id="delete">Deleting everything</h3>
+          <p>You have no account with us, and we hold no data about you, so there is nothing to ask us to delete.</p>
+          <ul>
+          <li><strong>Android, iPhone, iPad:</strong> remove the app. On Android you can also clear its storage in the system’s settings.</li>
+          <li><strong>Mac:</strong> moving the app to the Trash leaves its data behind. Also delete the folder “Hopdrop App” in <code>~/Library/Application Support</code>, the file <code>app.hopdrop.in.plist</code> in <code>~/Library/Preferences</code>, and the folder <code>app.hopdrop.in</code> in <code>~/Library/Caches</code>.</li>
+          <li><strong>Command line:</strong> delete the folder <code>hopdrop</code> in <code>~/Library/Application Support</code> on the Mac, <code>~/.local/share</code> on Linux, or <code>%APPDATA%</code> on Windows.</li>
+          </ul>
+          <p>The Android app keeps its data out of Android’s backups. On Apple devices, your own backups, such as iCloud or Time Machine, may include it. What you sent to someone else is on their device, and only they can delete it. How long n0 keeps data on its servers is up to n0.</p>
+          <h2 id="children">Children</h2>
+          <p>Hopdrop is not made for children under 13, and we don’t knowingly collect data from anyone, including children.</p>
+          <h2 id="website">This website</h2>
+          <p>This site is hosted by GitHub Pages. GitHub logs the IP addresses of visitors for security. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. The site itself sets no cookies, has no analytics, and loads its fonts, pictures and scripts from the same place as its pages.</p>
+          <p>If you write to us by email or on GitHub, we use what you write to answer you. Issues on GitHub are public.</p>
+          <h2 id="changes">Changes</h2>
+          <p>If the app starts to handle data differently, this page changes with it and gets a new date. Earlier versions can be seen in the <a href="https://github.com/thisiskurubaran/Hopdrop">project’s history on GitHub</a>.</p>
+          <h2 id="contact">Contact</h2>
+          <p><a href="mailto:thisiskurubaran@gmail.com">thisiskurubaran@gmail.com</a></p>
+        </div>
+      </div>
+    </main>
+    <!--footer-->
+  </body>
+</html>
