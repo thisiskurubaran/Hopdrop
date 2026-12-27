@@ -85,7 +85,7 @@ export default function Source() {
         <h2>Take it apart</h2>
         <p>
           All of Hopdrop is on GitHub under the MIT license: the Rust core, the apps and this page. Read it, build it,
-          change it, or tell us what broke. For now the code is on the branch <code>v0.1</code>.
+          change it, or tell us what broke.
         </p>
         <p className="source-links">
           <a className="button" href={REPO}>Open the repository</a>
