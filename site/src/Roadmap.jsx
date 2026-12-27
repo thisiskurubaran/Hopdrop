@@ -4,7 +4,7 @@ import { ease, noise, space, whileSeen } from "./space.js";
 
 // [when, version, features, security]
 const PLANS = [
-  ["January 2027", "0.1", ["Release on Google Play and the App Store"], []],
+  ["Early 2027", "0.1", ["Release on Google Play and the App Store"], []],
   ["January to March 2027", "0.2", [
     "Find nearby devices on iPhone and iPad (needs Apple’s permission)",
     "Mac download that opens without a warning",

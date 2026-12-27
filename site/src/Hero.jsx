@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CALM } from "./hop.js";
 import { Glyph, points } from "./glyphs.jsx";
 import { ease, noise, space, whileSeen } from "./space.js";
-import { STORE_DAY, stores } from "./parts.js";
+import { STORE_DATE, stores } from "./parts.js";
 
 const FILES = [["photo", "Photo"], ["video", "Video"], ["folder", "Folder"], ["text", "Text"]];
 const FLIGHT = 2.1; // seconds
@@ -228,7 +228,7 @@ export default function Hero() {
           </p>
           <div className="hero-act">
             <div dangerouslySetInnerHTML={{ __html: stores() }} />
-            <p>From {STORE_DAY}. <a href={`${import.meta.env.BASE_URL}downloads/`}>All downloads</a></p>
+            <p>Planned for {STORE_DATE}. <a href={`${import.meta.env.BASE_URL}downloads/`}>All downloads</a></p>
           </div>
         </div>
       </div>

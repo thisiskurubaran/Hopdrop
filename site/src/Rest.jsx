@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "./hop.js";
 import { Glyph } from "./glyphs.jsx";
-import { STORE_DAY } from "./parts.js";
+import { STORE_DATE } from "./parts.js";
 
 const page = (path) => import.meta.env.BASE_URL + path;
 
@@ -110,7 +110,7 @@ export const Where = () => (
       <h2>Where it runs today</h2>
       <p>
         This is an early version, so here is how far along each one is. Android, iPhone and iPad are planned for the stores
-        from {STORE_DAY}. <a href={page("downloads/")}>See all downloads</a>
+        in {STORE_DATE}. <a href={page("downloads/")}>See all downloads</a>
       </p>
     </div>
     <ul>
