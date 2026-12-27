@@ -1,198 +1,205 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue } from "motion/react";
-import { arch, asPath, CALM, gsap } from "./hop.js";
+import { AnimatePresence, motion } from "motion/react";
+import { arch, CALM, gsap } from "./hop.js";
 import { Device } from "./Devices.jsx";
+import { Art, FILES, Rings } from "./Files.jsx";
 import { REPO } from "./parts.js";
 
-const KINDS = ["phone", "laptop", "tablet", "desktop"];
-const AUTOMATIC_HOPS = 3;
+const Logo = () => (
+  <svg className="tile-logo" viewBox="0 0 1024 1024" aria-hidden="true">
+    <rect width="1024" height="1024" rx="230" fill="#2746E8" />
+    <g fill="none" stroke="#fff" strokeWidth="112" strokeLinecap="round">
+      <path d="M342 240V784" />
+      <path d="M342 560a160 160 0 0 1 320 0" />
+    </g>
+    <circle cx="662" cy="762" r="78" fill="#FFC53D" />
+  </svg>
+);
+
+const Row = ({ file }) => (
+  <motion.li layout initial={{ scale: 0.86 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 30 }}>
+    <Art id={file.id} />
+    <div>
+      <b>{file.name}</b>
+      <span>From Anna’s iPhone · {file.size}</span>
+    </div>
+  </motion.li>
+);
 
 export default function Hero() {
-  const [at, setAt] = useState(0);
-  const [over, setOver] = useState(-1);
-  const [missed, setMissed] = useState(false);
+  const [got, setGot] = useState(["note"]);
+  const [state, setState] = useState("ready"); // or "sending", "arrived"
+  const [last, setLast] = useState(null);
   const [touched, setTouched] = useState(false);
-  const stage = useRef(null);
-  const trail = useRef(null);
-  const place = useRef(0);
+  const [over, setOver] = useState(false);
+  const scene = useRef(null);
   const flight = useRef(null);
   const quiet = useRef(false);
-  // GSAP and dragging move the dot through the same two values.
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  const dragged = useRef(false);
 
-  const buttons = () => [...stage.current.querySelectorAll("button")];
-  /** Where the dot rests on a device, seen from its first place on the phone. */
-  const rest = (i) => {
-    const [from, to] = [buttons()[0], buttons()[i]].map((b) => b.getBoundingClientRect());
-    return { x: to.left + to.width / 2 - from.left - from.width / 2, y: to.top - from.top };
-  };
+  const find = (name) => scene.current.querySelector(name);
 
-  const hop = (i) => {
-    flight.current?.kill();
-    const from = { x: x.get(), y: y.get() };
-    const to = rest(i);
+  /** Fly a file from the phone, or from where it was dropped, onto the laptop. */
+  const send = (id) => {
+    flight.current?.progress(1);
     const landed = () => {
-      place.current = i;
-      setAt(i);
+      setGot((list) => [id, ...list.filter((other) => other !== id)].slice(0, 3));
+      setState("arrived");
     };
-    if (matchMedia(CALM).matches) {
-      x.set(to.x);
-      y.set(to.y);
-      return landed();
-    }
-    const curve = arch(from, to, Math.max(46, Math.min(150, Math.abs(to.x - from.x) * 0.32)));
-    const dot = { ...from };
-    const phone = buttons()[0].getBoundingClientRect();
-    const box = stage.current.getBoundingClientRect();
-    const radius = stage.current.querySelector(".dot").offsetWidth / 2;
-    const shift = { x: phone.left - box.left + phone.width / 2, y: phone.top - box.top - radius };
-    trail.current.setAttribute("d", asPath(curve.map((p) => ({ x: p.x + shift.x, y: p.y + shift.y }))));
-    const device = buttons()[i].querySelector("svg");
+    setLast(id);
+    if (matchMedia(CALM).matches) return landed();
+    setState("sending");
+    const box = scene.current.getBoundingClientRect();
+    const middle = (element) => {
+      const r = element.getBoundingClientRect();
+      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, w: r.width };
+    };
+    const from = middle(find(`[data-file=${id}] .art`));
+    const to = middle(find(".landing"));
+    const courier = find(`.courier-${id}`);
+    const scale = from.w / courier.offsetWidth;
+    const path = arch(from, to, Math.max(30, Math.min(90, Math.abs(to.x - from.x) * 0.2)));
     flight.current = gsap
       .timeline()
-      .set(trail.current, { strokeDashoffset: 1000 })
-      .to(dot, {
-        motionPath: { path: curve, type: "cubic" },
-        duration: 0.85,
-        ease: "sine.inOut",
-        onUpdate: () => {
-          x.set(dot.x);
-          y.set(dot.y);
-        },
-      })
-      .to(trail.current, { strokeDashoffset: 0, duration: 0.85, ease: "sine.inOut" }, "<")
+      .set(courier, { xPercent: -50, yPercent: -50, x: from.x, y: from.y, scale, rotation: 0, autoAlpha: 1 })
+      .to(courier, { motionPath: { path, type: "cubic" }, duration: 0.95, ease: "power1.inOut" })
+      .to(courier, { scale: scale * 1.18, rotation: 9, duration: 0.45, ease: "sine.out" }, 0)
+      .to(courier, { scale: to.w / courier.offsetWidth, rotation: 0, duration: 0.5, ease: "sine.in" }, 0.45)
       .call(landed)
-      .to(device, { scaleY: 0.93, scaleX: 1.03, duration: 0.09, transformOrigin: "50% 100%" })
-      .to(dot, { y: to.y + device.clientHeight * 0.07, duration: 0.09, onUpdate: () => y.set(dot.y) }, "<")
-      .to(device, { scaleY: 1, scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.4)" })
-      .to(dot, { y: to.y, duration: 0.7, ease: "elastic.out(1, 0.4)", onUpdate: () => y.set(dot.y) }, "<")
-      .to(trail.current, { strokeDashoffset: -1000, duration: 0.6, ease: "sine.inOut" }, "<");
+      .set(courier, { autoAlpha: 0 }, "+=0.04")
+      .fromTo(find(".mac"), { y: 0 }, { y: "0.5em", duration: 0.09, yoyo: true, repeat: 1, ease: "sine.out" }, "<");
   };
 
-  const send = (i) => {
+  const press = (id) => {
     quiet.current = true;
     setTouched(true);
-    setMissed(false);
-    hop(i);
+    send(id);
   };
 
-  // A few hops to show the idea, then it waits for the visitor.
+  // Three files go by themselves to show the idea. Then it is the visitor's turn.
   useEffect(() => {
     if (matchMedia(CALM).matches) return;
-    let left = AUTOMATIC_HOPS;
+    const queue = ["photo", "film", "folder"];
     const timer = setInterval(() => {
-      if (quiet.current || left-- === 0) return clearInterval(timer);
-      const shown = buttons().flatMap((b, i) => (b.offsetParent ? [i] : []));
-      hop(shown[(shown.indexOf(place.current) + 1) % shown.length]);
-    }, 2400);
+      if (quiet.current || !queue.length) return clearInterval(timer);
+      if (document.visibilityState === "visible") send(queue.shift());
+    }, 2300);
+    const rings = gsap.to(scene.current.querySelectorAll(".rings i"), {
+      scale: 1.05, duration: 2.6, ease: "sine.inOut", stagger: { each: 0.35, repeat: 3, yoyo: true },
+    });
     return () => {
       clearInterval(timer);
+      rings.kill();
       flight.current?.kill();
     };
   }, []);
 
-  useEffect(() => {
-    const settle = () => {
-      flight.current?.progress(1);
-      if (!buttons()[place.current].offsetParent) {
-        place.current = 0;
-        setAt(0);
-      }
-      const to = rest(place.current);
-      x.set(to.x);
-      y.set(to.y);
-    };
-    addEventListener("resize", settle);
-    return () => removeEventListener("resize", settle);
-  }, []);
-
-  /** The device under the dot, with some room around it. */
-  const under = () => {
-    const dot = stage.current.querySelector(".dot").getBoundingClientRect();
-    const [cx, cy] = [dot.left + dot.width / 2, dot.top + dot.height / 2];
-    return buttons().findIndex((b) => {
-      const r = b.getBoundingClientRect();
-      return r.width && cx > r.left - 14 && cx < r.right + 14 && cy > r.top - 50 && cy < r.bottom + 10;
-    });
+  const onLaptop = (event) => {
+    const r = find(".mac").getBoundingClientRect();
+    const [x, y] = [event.clientX, event.clientY];
+    return x > r.left && x < r.right && y > r.top && y < r.bottom;
   };
 
-  const drop = () => {
-    const i = under();
-    setOver(-1);
-    send(i < 0 ? place.current : i);
-    setMissed(i < 0);
-  };
-
-  const name = KINDS[at];
-  const words = missed
-    ? `Missed. It’s back on the ${name}.`
-    : touched || at > 0
-      ? `The ${name} has it. Where next?`
-      : "The yellow dot is your file.";
+  const name = FILES.find((f) => f.id === last)?.name;
+  const words = { ready: "Tap a file to send it", sending: `Sending ${name}…`, arrived: `${name} arrived` }[state];
 
   return (
     <section className="hero">
       <div className="hero-words">
         <h1>
-          Send it to the device next to you<span className="stop">.</span>
+          <span className="line"><span>Send it to the device</span></span>{" "}
+          <span className="line"><span>next to you<i className="stop">.</i></span></span>
         </h1>
         <div className="hero-side">
           <p>
-            Hopdrop moves files, folders, photos and text between nearby phones, tablets and computers. It’s free, open
-            source, and needs no account.
+            Files, folders, photos and text, straight from one phone, tablet or computer to another. Free, open source,
+            and no account.
           </p>
-          <p>
-            <a className="button" href={REPO}>
-              Get the source
-            </a>
-          </p>
-          <p className="small">Version 0.1. Not in any app store yet.</p>
+          <div className="hero-act">
+            <a className="button" href={REPO}>Get the source</a>
+            <span className="small">Version 0.1. Not in any app store yet.</span>
+          </div>
         </div>
       </div>
-      <div className="stage" ref={stage}>
-        <svg className="trail" aria-hidden="true">
-          <path ref={trail} pathLength="1000" strokeDasharray="1000 1000" strokeDashoffset="1000" />
-        </svg>
-        {KINDS.map((kind, i) => (
-          <div className={`spot spot-${kind}`} key={kind}>
-            <button
-              type="button"
-              className={over === i ? "over" : undefined}
-              aria-label={`Send the file to the ${kind}`}
-              onClick={() => send(i)}
-            >
-              <Device kind={kind} dot={at === i} />
-              <span>{kind}</span>
-            </button>
-            {i === 0 && (
-              <motion.div
-                className="dot"
-                aria-hidden="true"
-                style={{ x, y }}
-                drag
-                dragMomentum={false}
-                whileHover={{ scale: 1.12 }}
-                whileDrag={{ scale: 1.3 }}
-                onDragStart={() => {
-                  quiet.current = true;
-                  flight.current?.kill();
-                  gsap.set(trail.current, { strokeDashoffset: 1000 });
-                  gsap.set(buttons().map((b) => b.querySelector("svg")), { scale: 1 });
-                }}
-                onDrag={() => setOver(under())}
-                onDragEnd={drop}
-              />
-            )}
+
+      <div className="scene" ref={scene}>
+        <Rings />
+        <div className={`mac${over ? " over" : ""}`}>
+          <div className="lid">
+            <div className="window">
+              <div className="sidebar" aria-hidden="true">
+                <div className="lights"><i /><i /><i /></div>
+                <span>Send</span>
+                <span className="on">Receive</span>
+                <span>Settings</span>
+              </div>
+              <div className="inbox">
+                <div className="me" aria-hidden="true">
+                  <div className="me-art"><Rings /><Logo /></div>
+                  <div>
+                    <b>Anna’s MacBook Air</b>
+                    <span><i className="live" />Visible to nearby devices</span>
+                  </div>
+                  <i className="switch" />
+                </div>
+                <h2 className="inbox-title">Received</h2>
+                <ul>
+                  <li className="landing" aria-hidden="true" />
+                  <AnimatePresence initial={false}>
+                    {got.map((id) => <Row key={id} file={FILES.find((f) => f.id === id)} />)}
+                  </AnimatePresence>
+                </ul>
+              </div>
+            </div>
           </div>
+          <div className="base" />
+        </div>
+
+        <div className="handheld">
+          <div className="island" />
+          <p className="phone-title" aria-hidden="true">Send</p>
+          <div className="tiles">
+            {FILES.map(({ id, name: file }) => (
+              <motion.button
+                type="button"
+                key={id}
+                data-file={id}
+                aria-label={`Send ${file} to the laptop`}
+                drag
+                dragSnapToOrigin
+                dragElastic={1}
+                dragMomentum={false}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.95 }}
+                whileDrag={{ scale: 1.1, zIndex: 9 }}
+                onPointerDown={() => (dragged.current = false)}
+                onDragStart={() => {
+                  dragged.current = true;
+                  quiet.current = true;
+                }}
+                onDrag={(event) => setOver(onLaptop(event))}
+                onDragEnd={(event) => {
+                  setOver(false);
+                  if (onLaptop(event)) press(id);
+                }}
+                onClick={() => dragged.current || press(id)}
+              >
+                <Art id={id} />
+                <span>{file}</span>
+              </motion.button>
+            ))}
+          </div>
+          <div className="target">
+            <Device kind="laptop" dot={state === "arrived"} />
+            <b>Anna’s MacBook Air</b>
+            <span className={`target-state ${state}`} role="status" aria-live={touched ? "polite" : "off"}>{words}</span>
+          </div>
+        </div>
+
+        {FILES.map(({ id }) => (
+          <div className={`courier courier-${id}`} key={id} aria-hidden="true"><Art id={id} /></div>
         ))}
       </div>
-      <p className="hero-status needs-js">
-        <strong role="status" aria-live={touched ? "polite" : "off"}>
-          {words}
-        </strong>{" "}
-        Drag the dot onto a device, or just tap one.
-      </p>
     </section>
   );
 }
