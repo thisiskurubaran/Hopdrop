@@ -15,7 +15,6 @@ const header = (base) => `<a class="skip" href="#main">Skip to content</a>
 </header>`;
 
 const footer = (base) => `<footer class="foot">
-  <div class="foot-mark">${logo}</div>
   <nav aria-label="Footer">
     <ul>
       <li><a href="${base}">Home</a></li>
@@ -31,6 +30,7 @@ const footer = (base) => `<footer class="foot">
     </ul>
   </nav>
   <p>Made by Hopdrop contributors. MIT license.<br>This site sets no cookies and has no analytics.</p>
+  <div class="foot-word" aria-hidden="true">Hopdrop<i></i></div>
 </footer>`;
 
 const font = (name) =>

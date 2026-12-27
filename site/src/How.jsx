@@ -9,32 +9,30 @@ const STEPS = [
   ["moving", "It hops across", "Straight from one device to the other when there’s a direct way. Every file is checked when it arrives.", "The Sending screen, with a film at 61 percent on its way to a laptop"],
 ];
 
-// Four panels that slide over each other like a stack of cards.
+// One phone in the middle of the screen. Each step spreads out from it as a circle.
 export default function How() {
   const root = useRef(null);
 
   useEffect(() => {
     const media = gsap.matchMedia();
-    const cards = [...root.current.querySelectorAll(".step")];
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      for (const card of cards) {
-        gsap.from(card.querySelector(".handset"), {
-          yPercent: 26, ease: "none",
-          scrollTrigger: { trigger: card.parentElement, start: "top bottom", end: "top 12%", scrub: 0.4 },
-        });
-        gsap.from(card.querySelectorAll(".rings i"), {
-          scale: 0.55, ease: "none", stagger: 0.12,
-          scrollTrigger: { trigger: card.parentElement, start: "top 90%", end: "top 5%", scrub: 0.6 },
-        });
+    // Without these the steps stay a plain list of cards.
+    media.add("(min-height: 560px) and (prefers-reduced-motion: no-preference)", () => {
+      const list = root.current.querySelector("ol");
+      const steps = [...list.querySelectorAll(".step")];
+      root.current.classList.add("staged");
+      const line = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: list, start: "top top", end: "bottom bottom", scrub: 0.35 },
+      });
+      line.to({}, { duration: 0.25 });
+      for (const step of steps.slice(1)) {
+        line
+          .fromTo(step, { "--open": 0 }, { "--open": 1, duration: 1, ease: "power1.in" })
+          .from(step.querySelectorAll("h3, p"), { y: 90, duration: 0.7, ease: "power2.out", stagger: 0.08 }, "<0.3")
+          .from(step.querySelectorAll(".rings i"), { scale: 0.5, duration: 0.9, stagger: 0.05, ease: "power2.out" }, "<-0.1")
+          .to({}, { duration: 0.45 });
       }
-    });
-    media.add("(min-width: 800px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)", () => {
-      cards.slice(0, -1).forEach((card, i) =>
-        gsap.to(card, {
-          scale: 0.92 + i * 0.01, ease: "none",
-          scrollTrigger: { trigger: cards[i + 1].parentElement, start: "top bottom", end: "top 10%", scrub: true },
-        }),
-      );
+      return () => root.current?.classList.remove("staged");
     });
     return () => media.revert();
   }, []);
@@ -46,10 +44,8 @@ export default function How() {
         {STEPS.map(([image, title, text, alt]) => (
           <li key={image}>
             <div className={`step step-${image}`}>
-              <div className="say">
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
+              <h3>{title}</h3>
+              <p>{text}</p>
               <div className="view">
                 <Rings />
                 <div className="handset">

@@ -87,8 +87,19 @@ export default function Hero() {
     const rings = gsap.to(scene.current.querySelectorAll(".rings i"), {
       scale: 1.05, duration: 2.6, ease: "sine.inOut", stagger: { each: 0.35, repeat: 3, yoyo: true },
     });
+    // The laptop turns a little towards the pointer.
+    const hero = scene.current.parentElement;
+    const turnX = gsap.quickTo(find(".mac"), "rotationX", { duration: 0.7, ease: "power2.out" });
+    const turnY = gsap.quickTo(find(".mac"), "rotationY", { duration: 0.7, ease: "power2.out" });
+    const lean = (event) => {
+      if (event.pointerType !== "mouse" || event.buttons) return;
+      turnY((event.clientX / innerWidth - 0.5) * 9);
+      turnX((0.5 - event.clientY / innerHeight) * 6);
+    };
+    hero.addEventListener("pointermove", lean);
     return () => {
       clearInterval(timer);
+      hero.removeEventListener("pointermove", lean);
       rings.kill();
       flight.current?.kill();
     };
@@ -107,8 +118,25 @@ export default function Hero() {
     <section className="hero">
       <div className="hero-words">
         <h1>
-          <span className="line"><span>Send it to the device</span></span>{" "}
-          <span className="line"><span>next to you<i className="stop">.</i></span></span>
+          <span className="line">
+            <span>
+              Send it{" "}
+              <motion.i
+                className="chip" aria-hidden="true" key={last ?? "photo"}
+                initial={last ? { scale: 0.4, rotate: -30 } : false} animate={{ scale: 1, rotate: -7 }}
+                transition={{ type: "spring", stiffness: 380, damping: 17 }}
+              >
+                <Art id={last ?? "photo"} />
+              </motion.i>{" "}
+              to the
+            </span>
+          </span>{" "}
+          <span className="line">
+            <span>
+              device <i className="chip chip-device" aria-hidden="true"><Device kind="laptop" dot={state === "arrived"} /></i> next to
+              you<i className="stop">.</i>
+            </span>
+          </span>
         </h1>
         <div className="hero-side">
           <p>

@@ -55,6 +55,7 @@ export function Things() {
           <div className="notes" aria-hidden="true">
             <motion.p {...move({ x: "-8%" }, { x: 0 })}>The gate code is 4471</motion.p>
             <motion.p className="mine" {...move({ x: "8%" }, { x: 0 }, 0.12)}>example.com/tickets</motion.p>
+            <motion.p {...move({ x: "-8%" }, { x: 0 }, 0.24)}>12 Harbour Street</motion.p>
           </div>
           <h3>Text and the clipboard</h3>
           <p>A link, an address, a note, or what you just copied.</p>
