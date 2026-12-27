@@ -239,11 +239,11 @@ impl Node {
                 self.take_invite(&connection, &mut tx, device, addr, summary, files, pin).await
             }
             Request::Who => {
-                let me = Identity {
-                    device: self.device_name(),
-                    kind: self.kind(),
-                    model: self.model(),
-                    listening: self.listening,
+                // Anyone on the network can ask, so a hidden device stays nameless.
+                let me = if self.listening {
+                    Identity { device: self.device_name(), kind: self.kind(), model: self.model(), listening: true }
+                } else {
+                    Identity::default()
                 };
                 write_frame(&mut tx, &me).await
             }
@@ -285,7 +285,7 @@ impl Node {
             if !self.listening {
                 Some("This device is not receiving right now.")
             } else if pending.is_some() || self.receiving_from.lock().unwrap().is_some() {
-                Some("This device is busy with another transfer.")
+                Some("The other device is busy with another transfer.")
             } else {
                 let info = InviteInfo {
                     id,

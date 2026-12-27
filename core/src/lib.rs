@@ -204,7 +204,7 @@ struct InviteReply {
     reason: String,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Default, Serialize, Deserialize)]
 struct Identity {
     device: String,
     /// Such as "phone". See `About`.

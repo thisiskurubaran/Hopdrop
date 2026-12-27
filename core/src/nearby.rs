@@ -171,7 +171,7 @@ impl Nearby {
     }
 }
 
-async fn who(endpoint: &Endpoint, addr: EndpointAddr) -> anyhow::Result<Identity> {
+pub(crate) async fn who(endpoint: &Endpoint, addr: EndpointAddr) -> anyhow::Result<Identity> {
     let connection = tokio::time::timeout(QUICK_STEP, endpoint.connect(addr, ALPN)).await??;
     let (mut tx, mut rx) = connection.open_bi().await?;
     write_frame(&mut tx, &Request::Who).await?;

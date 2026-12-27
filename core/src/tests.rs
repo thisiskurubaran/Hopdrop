@@ -11,6 +11,10 @@ use crate::{nearby::Nearby, receive::Received, stage::plan_paths, *};
 
 /// A node without discovery, so that parallel tests do not see each other.
 async fn node(dir: &Path, name: &str) -> Arc<Node> {
+    node_that(dir, name, true).await
+}
+
+async fn node_that(dir: &Path, name: &str, listening: bool) -> Arc<Node> {
     let store = Store::open(&dir.join(name)).unwrap();
     let endpoint = Endpoint::builder(presets::Minimal)
         .relay_mode(RelayMode::Disabled)
@@ -19,7 +23,7 @@ async fn node(dir: &Path, name: &str) -> Arc<Node> {
         .bind()
         .await
         .unwrap();
-    Node::assemble(endpoint, store, name, true, Nearby::off())
+    Node::assemble(endpoint, store, name, listening, Nearby::off())
 }
 
 struct Setup {
@@ -294,6 +298,22 @@ async fn notices_a_nearby_device_that_starts_receiving() {
 
     let _mac = start("Mac", true).await;
     wait(&|| phone.nearby_devices().iter().any(|d| d.id == id.to_string())).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn tells_its_name_only_while_receiving() {
+    let dir = TempDir::new().unwrap();
+    let asker = node(dir.path(), "Asker").await;
+    let ask = async |other: &Arc<Node>| {
+        crate::nearby::who(&asker.endpoint, other.endpoint.addr()).await.unwrap()
+    };
+    let on = node_that(dir.path(), "On", true).await;
+    let me = ask(&on).await;
+    assert!(me.listening && me.device == "On");
+    let off = node_that(dir.path(), "Off", false).await;
+    let me = ask(&off).await;
+    assert!(!me.listening);
+    assert_eq!([me.device, me.kind, me.model], ["", "", ""]);
 }
 
 /// Two devices that can only meet through a relay, as on separate networks.
