@@ -24,6 +24,7 @@ const header = (base) => `<a class="skip" href="#main">Skip to content</a>
     <a class="wide" href="${base}#architecture">Architecture</a>
     <a class="wide" href="${base}#compare">Compare</a>
     <a href="${base}downloads/">Downloads</a>
+    <a class="wide" href="${base}#roadmap">Roadmap</a>
     <a class="wide" href="${base}privacy/">Privacy</a>
     <a href="${base}support/">Help</a>
     <a href="${REPO}">GitHub</a>

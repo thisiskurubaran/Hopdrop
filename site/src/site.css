@@ -59,7 +59,7 @@ button { font: inherit; }
 .top nav a { padding: 9px 0; text-decoration: none; }
 .top nav a:hover { text-decoration: underline; text-decoration-color: var(--amber); }
 .top nav a { white-space: nowrap; }
-@media (max-width: 880px) { .wide { display: none; } }
+@media (max-width: 960px) { .wide { display: none; } }
 
 /* Opening */
 .hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: calc(100vh - 66px); min-height: 660px; max-height: 1180px; overflow: hidden; }
@@ -295,6 +295,30 @@ button { font: inherit; }
 .state { color: #fff; font-size: 17px; }
 .state::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 11px; border: 1px solid var(--soft); border-radius: 50%; }
 .state.good::before { border-color: var(--amber); background: var(--amber); }
+
+/* The plan, version by version */
+.roadmap { padding: var(--gap) var(--edge); border-top: 1px solid var(--line); }
+.roadmap-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px clamp(40px, 7vw, 120px); align-items: end; }
+.plans { position: relative; margin-top: clamp(50px, 6vw, 100px); }
+.plans::before, .trail { content: ""; position: absolute; top: 0; bottom: 0; left: 8px; width: 2px; background: var(--line); }
+.trail { background: var(--blue); transform: scaleY(0); transform-origin: 50% 0; }
+.drop { display: none; position: absolute; z-index: 1; top: 14px; left: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--amber); }
+.moves .drop { display: block; }
+.plan { position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 26px clamp(28px, 4vw, 72px); padding: 0 0 clamp(60px, 7vw, 120px) clamp(48px, 6vw, 100px); }
+.plan:last-child { padding-bottom: 0; }
+.plan::before { content: ""; position: absolute; top: 18px; left: 2px; width: 14px; height: 14px; border: 2px solid var(--soft); border-radius: 50%; background: var(--void); }
+.reached::before { border-color: var(--blue); background: var(--blue); }
+.plan h3 { font-size: clamp(44px, 5.4vw, 96px); font-weight: 300; line-height: 1; letter-spacing: -0.055em; }
+.plan:last-child h3 { font-size: clamp(34px, 3.4vw, 58px); }
+.plan-when p { margin-top: 12px; color: var(--soft); }
+.moves .plan h3 { color: #5a679f; transition: color 0.4s; }
+.moves .reached h3 { color: #fff; }
+.plan h4 { margin: 0; padding: 12px 0 14px; color: var(--soft); font-size: 17px; font-weight: 450; line-height: 1.2; }
+.plan ul li { padding: 14px 0; border-top: 1px solid var(--line); color: #fff; line-height: 1.35; }
+@media (max-width: 899px) {
+  .roadmap-head, .plan { grid-template-columns: minmax(0, 1fr); }
+  .plan { padding-left: 46px; }
+}
 
 /* The logo that comes apart */
 .source { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: min(100vh, 980px); border-top: 1px solid var(--line); }
