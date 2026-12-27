@@ -37,9 +37,9 @@ public sealed partial class MainWindow
         var shown = string.Join("|", now.Paired.Select(device => $"{device.Id},{device.Name}"));
         if (shown == shownPaired) return;
         shownPaired = shown;
-        PairedList.Fill(now.Paired.Select(device => (UIElement)new Line
+        PairedList.Fill(now.Paired.Select((device, place) => (UIElement)new Line
         {
-            Title = device.Name, Glyph = "\uE71B", End = Ui.Press("Remove", "TextButton", () => _ = Forget(device)),
+            Title = device.Name, Glyph = "\uE71B", Warm = place % 2 == 1, End = Ui.Press("Remove", "TextButton", () => _ = Forget(device)),
         }));
     }
 
@@ -147,10 +147,10 @@ public sealed partial class MainWindow
 
     private void LoadTheme()
     {
-        var chosen = "system";
+        var chosen = "dark";
         try { if (File.Exists(ThemeFile)) chosen = File.ReadAllText(ThemeFile).Trim(); }
         catch (IOException) { }
-        if (chosen is not ("light" or "dark")) chosen = "system";
+        if (chosen is not ("light" or "system")) chosen = "dark";
         Match(Theme, chosen);
         ApplyTheme(chosen);
     }
@@ -195,6 +195,9 @@ public sealed partial class MainWindow
             await Run(new() { ["do"] = "forget", ["id"] = device.Id });
     }
 
+    private async void OnLink(object sender, RoutedEventArgs e) =>
+        await Windows.System.Launcher.LaunchUriAsync(new Uri((string)((Button)sender).Tag));
+
     private async Task LoadHelp()
     {
         foreach (var page in await Load(Bridge.GetHelp) ?? [])
@@ -203,13 +206,13 @@ public sealed partial class MainWindow
             foreach (var section in page.Sections)
             {
                 var words = new StackPanel { Spacing = 2 };
-                words.Children.Add(new TextBlock { Text = section.Title, Style = Ui.Style("BodyStrongTextBlockStyle") });
+                words.Children.Add(new TextBlock { Text = section.Title, Style = Ui.Style("RowTitle") });
                 words.Children.Add(new TextBlock { Text = section.Text, Style = Ui.Style("SecondText"), IsTextSelectionEnabled = true });
                 sections.Children.Add(words);
             }
             Help.Children.Add(new Expander
             {
-                Header = page.Title, Content = sections, CornerRadius = new(16),
+                Header = page.Title, Content = sections, CornerRadius = new(8),
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
             });
         }

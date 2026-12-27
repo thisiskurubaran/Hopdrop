@@ -40,6 +40,9 @@ public sealed partial class MainWindow
         Rescan.Visibility = Ui.Show(!now.Scanning);
         Scanning.Visibility = Ui.Show(now.Scanning);
         Search.Visibility = Ui.Show(near.Count == 0);
+        // While nobody is near, the scene is larger and looks for them.
+        (SendScene.Height, SendScene.Searching) = (near.Count == 0 ? 210 : 140, near.Count == 0);
+        SearchScene.Visibility = Ui.Show(Choosing);
         Near.Visibility = Ui.Show(near.Count > 0);
         Elsewhere.Visibility = Ui.Show(elsewhere.Count > 0);
 

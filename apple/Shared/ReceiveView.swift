@@ -11,15 +11,13 @@ struct ReceiveView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                PageTitle(t("Receive"))
                 if let result = model.result, !result.sending { ResultCard(progress: result) }
                 identity
-                VStack(spacing: 12) {
+                Rows {
                     Button(action: scan) { SymbolLabel(title: t("Receive with a Code…"), icon: "qrcode.viewfinder", go: true) }
-                    Line()
                     Button(action: link) { SymbolLabel(title: t("Receive Through a Link…"), icon: "globe", look: .warm, go: true) }
                 }
-                .buttonStyle(Press())
-                .card()
                 HistoryList()
             }
             .page()
@@ -31,23 +29,22 @@ struct ReceiveView: View {
 
     /// Who this device is to others, and whether they can see it.
     private var identity: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Hero { Beacon(on: !status.hidden) } words: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        OwnName(status: status)
-                        HStack(spacing: 6) {
-                            Circle().fill(status.hidden ? Color.secondary : .green).frame(width: 8, height: 8)
-                            Text(status.hidden ? t("Receiving is off") : t("Visible to nearby devices"))
-                        }
-                        .font(.subheadline).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 14) {
+            Space(on: !status.hidden).bleed()
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    OwnName(status: status)
+                    HStack(spacing: 8) {
+                        Circle().fill(status.hidden ? Theme.outline : Theme.amber).frame(width: 8, height: 8)
+                        Text(status.hidden ? t("Receiving is off") : t("Visible to nearby devices"))
                     }
-                    Spacer(minLength: 0)
-                    Toggle(t("Receiving"), isOn: Binding(get: { !status.hidden }, set: { model.set("hidden", !$0) }))
-                        .labelsHidden().toggleStyle(.switch)
+                    .type(.body).foregroundStyle(Theme.second)
                 }
+                Spacer(minLength: 0)
+                Toggle(t("Receiving"), isOn: Binding(get: { !status.hidden }, set: { model.set("hidden", !$0) }))
+                    .labelsHidden()
             }
-            if !status.hidden { Text(rule).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 18) }
+            if !status.hidden { Text(rule).type(.detail).foregroundStyle(Theme.second) }
         }
     }
 
@@ -69,13 +66,13 @@ struct ResultCard: View {
         let places = Places(progress.saved)
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: failed ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
-                    .font(.system(size: 34)).foregroundStyle(failed ? Color.orange : .green).accessibilityHidden(true)
+                Image(systemName: failed ? "exclamationmark.triangle" : "checkmark")
+                    .font(.title2).foregroundStyle(failed ? Theme.warm : Theme.accent).accessibilityHidden(true)
                     .symbolEffect(.bounce, value: landed)
                     .onAppear { landed = true }
                     .sensoryFeedback(failed ? .error : .success, trigger: landed)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(failed ? t("Not finished") : progress.sending ? t("Sent") : t("Received")).font(.headline)
+                    Text(failed ? t("Not finished") : progress.sending ? t("Sent") : t("Received")).type(.row).foregroundStyle(Theme.text)
                     Group {
                         Text(failed ? progress.message : progress.text ?? progress.title).textSelection(.enabled)
                         if !failed && !progress.message.isEmpty { Text(t("Not everyone got it. {0}", progress.message)) }
@@ -83,12 +80,12 @@ struct ResultCard: View {
                         if !failed, let place = place(places) { Text(place) }
                         #endif
                     }
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .type(.detail).foregroundStyle(Theme.second)
                 }
                 Spacer(minLength: 0)
-                Button { model.closeResult() } label: { Label(t("Dismiss"), systemImage: "xmark.circle.fill").font(.title3) }
+                Button { model.closeResult() } label: { Label(t("Dismiss"), systemImage: "xmark").font(.body) }
                     .labelStyle(.iconOnly).buttonStyle(.borderless)
-                    .symbolRenderingMode(.hierarchical).foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.second)
             }
             Group {
                 if let text = progress.text, !failed {

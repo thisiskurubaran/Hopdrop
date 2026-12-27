@@ -23,12 +23,12 @@ enum Kind: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .files: "folder.fill"
+        case .files: "folder"
         #if os(iOS)
-        case .photos: "photo.fill"
+        case .photos: "photo"
         #endif
         case .text: "text.alignleft"
-        case .paste: "document.on.clipboard.fill"
+        case .paste: "document.on.clipboard"
         }
     }
 
@@ -53,7 +53,7 @@ struct Outbox: Equatable {
         var size: Int64?
 
         var id: String { url?.absoluteString ?? "text" }
-        var icon: String { url == nil ? "text.alignleft" : url!.hasDirectoryPath ? "folder.fill" : "document.fill" }
+        var icon: String { url == nil ? "text.alignleft" : url!.hasDirectoryPath ? "folder" : "document" }
     }
 
     private(set) var items: [Item] = []

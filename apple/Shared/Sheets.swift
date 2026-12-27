@@ -13,7 +13,7 @@ struct TextSheet: View {
     var body: some View {
         NavigationStack {
             TextEditor(text: $text)
-                .font(.title3)
+                .type(.body)
                 .focused($focused)
                 .scrollContentBackground(.hidden)
                 .padding(12)
@@ -46,10 +46,11 @@ struct ScanView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Group { if shown { ScannerView { getFiles($0) } } else { Color.clear } }
                     .frame(maxWidth: .infinity).frame(height: 380)
-                    .background(Theme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
-                    .overlay { Corners().stroke(Theme.amber, style: StrokeStyle(lineWidth: 4, lineCap: .round)).padding(44).allowsHitTesting(false) }
-                Text(t("Point the camera at the code on the other device.")).font(.subheadline).foregroundStyle(.secondary)
+                    .background(Theme.canvas)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
+                    .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.line) }
+                    .overlay { Corners().stroke(Theme.amber, style: StrokeStyle(lineWidth: 3, lineCap: .round)).padding(44).allowsHitTesting(false) }
+                Text(t("Point the camera at the code on the other device.")).type(.body).foregroundStyle(Theme.second)
                 CodeRows()
             }
             .page()
@@ -62,7 +63,7 @@ struct ScanView: View {
 /// Where to hold the code.
 private struct Corners: Shape {
     func path(in rect: CGRect) -> Path {
-        let (long, r) = (44.0, 18.0)
+        let (long, r) = (36.0, 8.0)
         var path = Path()
         for (corner, x, y) in [(CGPoint(x: rect.minX, y: rect.minY), 1.0, 1.0), (CGPoint(x: rect.maxX, y: rect.minY), -1, 1),
                                (CGPoint(x: rect.maxX, y: rect.maxY), -1, -1), (CGPoint(x: rect.minX, y: rect.maxY), 1, -1)] {
@@ -88,8 +89,8 @@ struct ReceiveSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 CodeRows { dismiss() }
                 Divider()
-                Button { linking = true } label: { Label(t("Receive Through a Link…"), systemImage: "globe") }.buttonStyle(.borderless).fontWeight(.medium)
-                Text(t("For devices without Hopdrop. They send from a browser.")).font(.callout).foregroundStyle(.secondary)
+                Button { linking = true } label: { Label(t("Receive Through a Link…"), systemImage: "globe") }.buttonStyle(.borderless).type(.row)
+                Text(t("For devices without Hopdrop. They send from a browser.")).type(.detail).foregroundStyle(Theme.second)
             }
             .padding(20).frame(maxHeight: .infinity, alignment: .top)
             .background(Theme.canvas)
@@ -115,7 +116,7 @@ private struct CodeRows: View {
     var body: some View {
         HStack(spacing: 10) {
             TextField(t("Code"), text: $code, prompt: Text(t("Paste a code")))
-                .textFieldStyle(.plain)
+                .textFieldStyle(.plain).type(.body)
                 .accessibilityLabel(t("Code"))
                 .autocorrectionDisabled()
                 .onSubmit { if !code.isEmpty { receive(code) } }
@@ -125,11 +126,11 @@ private struct CodeRows: View {
         .padding(8)
         .surface()
         Text(t("On the other device, choose what to send, then Show a Code and Copy Code."))
-            .font(.footnote).foregroundStyle(.secondary)
+            .type(.detail).foregroundStyle(Theme.second)
         if let last = model.status?.paired.first {
             Button { receive("") } label: { Label(t("Get Files from {0}", last.name), systemImage: "arrow.down") }
                 .buttonStyle(Pill(look: .soft)).padding(.top, 8)
-            Text(t("Works while that device is showing a code.")).font(.footnote).foregroundStyle(.secondary)
+            Text(t("Works while that device is showing a code.")).type(.detail).foregroundStyle(Theme.second)
         }
     }
 

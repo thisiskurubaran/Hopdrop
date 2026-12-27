@@ -37,7 +37,8 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Hopdrop.ico"));
         var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
         AppWindow.Resize(new((int)(1000 * scale), (int)(760 * scale)));
-        About.Text = $"Hopdrop {typeof(App).Assembly.GetName().Version?.ToString(2)}";
+        About.Detail = $"Version {typeof(App).Assembly.GetName().Version?.ToString(2)}";
+        VisibilityChanged += (_, args) => Motion.WindowHidden = !args.Visible;
         LoadTheme();
 
         timer = DispatcherQueue.CreateTimer();
@@ -196,9 +197,9 @@ public sealed partial class MainWindow : Window
             var dialog = new ContentDialog
             {
                 XamlRoot = Root.XamlRoot, RequestedTheme = Root.ActualTheme, Style = Ui.Style("DefaultContentDialogStyle"),
-                CornerRadius = new(20), Title = title, PrimaryButtonText = yes, CloseButtonText = no,
+                CornerRadius = new(12), Title = title, PrimaryButtonText = yes, CloseButtonText = no,
                 DefaultButton = ContentDialogButton.Primary,
-                Content = content is string words ? new TextBlock { Text = words, TextWrapping = TextWrapping.Wrap } : content,
+                Content = content is string words ? new TextBlock { Text = words, Style = Ui.Style("PlainText") } : content,
             };
             prepare?.Invoke(dialog);
             return await dialog.ShowAsync() == ContentDialogResult.Primary;

@@ -4,11 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Hopdrop"
     Title="Hopdrop">
-    <Window.SystemBackdrop>
-        <MicaBackdrop />
-    </Window.SystemBackdrop>
-
-    <Grid x:Name="Root" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" ActualThemeChanged="OnTheme">
+    <Grid x:Name="Root" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" ActualThemeChanged="OnTheme"
+          Background="{ThemeResource CanvasBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -41,59 +38,52 @@
                 <ProgressRing x:Name="Starting" Width="40" Height="40" />
 
                 <ScrollViewer x:Name="Pages" Visibility="Collapsed">
-                <StackPanel MaxWidth="960" Padding="28,20,28,32" Spacing="20">
-                <InfoBar x:Name="Result" CornerRadius="16" CloseButtonClick="OnCloseResult">
+                <StackPanel MaxWidth="960" Padding="32,20,32,40" Spacing="28">
+                <InfoBar x:Name="Result" CornerRadius="8" CloseButtonClick="OnCloseResult">
                     <InfoBar.ActionButton>
                         <Button x:Name="ResultAction" Click="OnResultAction" />
                     </InfoBar.ActionButton>
                 </InfoBar>
 
                 <!-- Send, and once something is chosen: to whom? -->
-                <StackPanel x:Name="SendPage" Spacing="20">
+                <StackPanel x:Name="SendPage" Spacing="28">
                     <Grid>
                         <TextBlock x:Name="SendTitle" Text="Send" Style="{StaticResource PageTitle}" />
                         <Button x:Name="Several" Content="Select" Style="{StaticResource TextButton}" Click="OnSeveral"
                                 HorizontalAlignment="Right" />
                     </Grid>
 
-                    <StackPanel x:Name="Kinds" Spacing="10">
-                        <Border Style="{StaticResource Card}" Padding="12">
-                            <local:Tiles Least="72" Most="4">
+                    <StackPanel x:Name="Kinds" Spacing="12">
+                        <local:Scene x:Name="SendScene" />
+                        <Border Style="{StaticResource Card}">
+                            <local:Tiles Least="60" Most="4" Gap="1" Background="{ThemeResource LineBrush}">
                             <Button Style="{StaticResource KindButton}" Click="OnFiles" AutomationProperties.Name="Files">
-                                <StackPanel Spacing="8">
-                                    <Border Style="{StaticResource BigSoftChip}">
-                                        <FontIcon Glyph="&#xE8A5;" FontSize="24" Style="{StaticResource SoftIcon}" />
-                                    </Border>
-                                    <TextBlock Text="Files" HorizontalAlignment="Center" />
+                                <StackPanel Spacing="10">
+                                    <local:DotIcon Symbol="Files" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Files" Style="{StaticResource RowTitle}" TextAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource KindButton}" Click="OnFolder" AutomationProperties.Name="Folder">
-                                <StackPanel Spacing="8">
-                                    <Border Style="{StaticResource BigWarmChip}">
-                                        <FontIcon Glyph="&#xE8B7;" FontSize="24" Style="{StaticResource WarmIcon}" />
-                                    </Border>
-                                    <TextBlock Text="Folder" HorizontalAlignment="Center" />
+                                <StackPanel Spacing="10">
+                                    <local:DotIcon Symbol="Folder" Warm="True" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Folder" Style="{StaticResource RowTitle}" TextAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource KindButton}" Click="OnText" AutomationProperties.Name="Text">
-                                <StackPanel Spacing="8">
-                                    <Border Style="{StaticResource BigSoftChip}">
-                                        <FontIcon Glyph="&#xE8E4;" FontSize="24" Style="{StaticResource SoftIcon}" />
-                                    </Border>
-                                    <TextBlock Text="Text" HorizontalAlignment="Center" />
+                                <StackPanel Spacing="10">
+                                    <local:DotIcon Symbol="Text" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Text" Style="{StaticResource RowTitle}" TextAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource KindButton}" Click="OnPaste" AutomationProperties.Name="Paste">
-                                <StackPanel Spacing="8">
-                                    <Border Style="{StaticResource BigWarmChip}">
-                                        <FontIcon Glyph="&#xE77F;" FontSize="24" Style="{StaticResource WarmIcon}" />
-                                    </Border>
-                                    <TextBlock Text="Paste" HorizontalAlignment="Center" />
+                                <StackPanel Spacing="10">
+                                    <local:DotIcon Symbol="Paste" Warm="True" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Paste" Style="{StaticResource RowTitle}" TextAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             </local:Tiles>
                         </Border>
-                        <TextBlock Text="You can also drop files and folders anywhere on this window." Style="{StaticResource SmallText}" Margin="8,0" />
+                        <TextBlock Text="You can also drop files and folders anywhere on this window." Style="{StaticResource SmallText}" />
                     </StackPanel>
 
                     <Border x:Name="Chosen" Style="{StaticResource Rows}">
@@ -123,24 +113,21 @@
                                 <FontIcon Glyph="&#xE72C;" FontSize="16" />
                             </Button>
                         </Grid>
-                        <Border x:Name="Search" Style="{StaticResource Card}" Padding="8">
-                            <local:Hero>
-                                <local:Beacon Searching="True" />
-                                <StackPanel Spacing="12" Padding="16,14">
-                                    <StackPanel>
-                                        <Button Style="{StaticResource FlatButton}" Padding="8,2" Margin="-8,0" Click="OnRename"
+                        <StackPanel x:Name="Search" Spacing="16">
+                            <!-- While something is chosen, the scene above is hidden. -->
+                            <local:Scene x:Name="SearchScene" Searching="True" />
+                            <StackPanel>
+                                <Button Style="{StaticResource FlatButton}" Padding="8,2" Margin="-8,0" Click="OnRename"
                                         ToolTipService.ToolTip="Rename" AutomationProperties.HelpText="Rename">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
                                         <TextBlock x:Name="MyName" Style="{StaticResource NameText}" />
-                                        <FontIcon Glyph="&#xE70F;" FontSize="14" Style="{StaticResource SoftIcon}" />
+                                        <FontIcon Glyph="&#xE70F;" FontSize="16" Style="{StaticResource SoftIcon}" />
                                     </StackPanel>
                                 </Button>
-                                        <TextBlock Text="Open Hopdrop on the other device." Style="{StaticResource SecondText}" />
-                                    </StackPanel>
-                                    <Button Content="Enter an address" Style="{StaticResource SoftButton}" Click="OnAddress" />
-                                </StackPanel>
-                            </local:Hero>
-                        </Border>
+                                <TextBlock Text="Open Hopdrop on the other device." Style="{StaticResource SecondText}" />
+                            </StackPanel>
+                            <Button Content="Enter an address" Style="{StaticResource SoftButton}" Click="OnAddress" />
+                        </StackPanel>
                         <local:Tiles x:Name="Near" />
                     </StackPanel>
 
@@ -170,37 +157,33 @@
                 </StackPanel>
 
                 <!-- Receive -->
-                <StackPanel x:Name="ReceivePage" Spacing="20" Visibility="Collapsed">
+                <StackPanel x:Name="ReceivePage" Spacing="28" Visibility="Collapsed">
                     <TextBlock Text="Receive" Style="{StaticResource PageTitle}" />
                     <StackPanel Spacing="10">
-                        <Border Style="{StaticResource Card}" Padding="8">
-                            <local:Hero>
-                                <local:Beacon x:Name="Halo" />
-                                <Grid Padding="16,14" ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <Button Style="{StaticResource FlatButton}" Padding="8,2" Margin="-8,0" Click="OnRename"
+                        <local:Scene x:Name="Halo" />
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <Button Style="{StaticResource FlatButton}" Padding="8,2" Margin="-8,0" Click="OnRename"
                                         ToolTipService.ToolTip="Rename" AutomationProperties.HelpText="Rename">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
                                         <TextBlock x:Name="MyNameToo" Style="{StaticResource NameText}" />
-                                        <FontIcon Glyph="&#xE70F;" FontSize="14" Style="{StaticResource SoftIcon}" />
+                                        <FontIcon Glyph="&#xE70F;" FontSize="16" Style="{StaticResource SoftIcon}" />
                                     </StackPanel>
                                 </Button>
-                                        <StackPanel Orientation="Horizontal" Spacing="7">
-                                            <Border x:Name="Light" Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center"
-                                                    Background="{ThemeResource GoodBrush}" />
-                                            <TextBlock x:Name="VisibleText" Style="{StaticResource SecondText}" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <ToggleSwitch x:Name="Receiving" Grid.Column="1" Style="{StaticResource Switch}" Toggled="OnReceiving"
-                                                  AutomationProperties.Name="Receiving" />
-                                </Grid>
-                            </local:Hero>
-                        </Border>
-                        <TextBlock x:Name="Rule" Style="{StaticResource SmallText}" Margin="8,0" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Border x:Name="Light" Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center"
+                                            Background="{ThemeResource AmberBrush}" />
+                                    <TextBlock x:Name="VisibleText" Style="{StaticResource SecondText}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <ToggleSwitch x:Name="Receiving" Grid.Column="1" Style="{StaticResource Switch}" Toggled="OnReceiving"
+                                          AutomationProperties.Name="Receiving" />
+                        </Grid>
+                        <TextBlock x:Name="Rule" Style="{StaticResource SmallText}" />
                     </StackPanel>
                     <Border Style="{StaticResource Rows}">
                         <StackPanel>
@@ -233,7 +216,7 @@
                         </Grid>
                         <Border Style="{StaticResource Rows}">
                             <Grid>
-                                <TextBlock x:Name="NoHistory" Text="What you receive is listed here." Style="{StaticResource SecondText}" Margin="14" />
+                                <TextBlock x:Name="NoHistory" Text="What you receive is listed here." Style="{StaticResource SecondText}" Margin="0,16" />
                                 <StackPanel x:Name="HistoryList" />
                             </Grid>
                         </Border>
@@ -241,31 +224,27 @@
                 </StackPanel>
 
                 <!-- Settings -->
-                <StackPanel x:Name="SettingsPage" Spacing="20" Visibility="Collapsed">
+                <StackPanel x:Name="SettingsPage" Spacing="28" Visibility="Collapsed">
                     <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
-                    <Border Style="{StaticResource Card}" Padding="12">
-                        <Grid ColumnSpacing="16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource Picture}" Width="88" Height="76">
-                                <local:DeviceArt x:Name="MyPicture" Side="60" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <Button Style="{StaticResource FlatButton}" Padding="8,2" Margin="-8,0" Click="OnRename"
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <local:DeviceArt x:Name="MyPicture" Side="88" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <Button Style="{StaticResource FlatButton}" Padding="8,2" Margin="-8,0" Click="OnRename"
                                         ToolTipService.ToolTip="Rename" AutomationProperties.HelpText="Rename">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
                                         <TextBlock x:Name="MyNameThree" Style="{StaticResource NameText}" />
-                                        <FontIcon Glyph="&#xE70F;" FontSize="14" Style="{StaticResource SoftIcon}" />
+                                        <FontIcon Glyph="&#xE70F;" FontSize="16" Style="{StaticResource SoftIcon}" />
                                     </StackPanel>
                                 </Button>
-                                <TextBlock x:Name="MyAddress" Style="{StaticResource SecondText}" IsTextSelectionEnabled="True" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
+                            <TextBlock x:Name="MyAddress" Style="{StaticResource SecondText}" IsTextSelectionEnabled="True" />
+                        </StackPanel>
+                    </Grid>
 
-                    <TextBlock Text="Receiving" Style="{StaticResource SectionTitle}" Margin="4,6,0,-10" />
+                    <TextBlock Text="Receiving" Style="{StaticResource SectionTitle}" Margin="0,4,0,-16" />
                     <Border Style="{StaticResource Rows}">
                         <StackPanel>
                             <local:Line Glyph="&#xE896;" Title="Receiving"
@@ -302,7 +281,7 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Received files" Style="{StaticResource SectionTitle}" Margin="4,6,0,-10" />
+                    <TextBlock Text="Received files" Style="{StaticResource SectionTitle}" Margin="0,4,0,-16" />
                     <Border Style="{StaticResource Rows}">
                         <StackPanel>
                             <local:Line x:Name="SaveFolder" Glyph="&#xE8B7;" Title="Save to">
@@ -320,7 +299,7 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" Margin="4,6,0,-10" />
+                    <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" Margin="0,4,0,-16" />
                     <Border Style="{StaticResource Rows}">
                         <StackPanel>
                             <local:Line Glyph="&#xE706;" Title="Theme">
@@ -334,7 +313,7 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Advanced" Style="{StaticResource SectionTitle}" Margin="4,6,0,-10" />
+                    <TextBlock Text="Advanced" Style="{StaticResource SectionTitle}" Margin="0,4,0,-16" />
                     <Border Style="{StaticResource Rows}">
                         <StackPanel>
                             <local:Line Glyph="&#xE701;" Title="Local network only"
@@ -372,34 +351,94 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Paired devices" Style="{StaticResource SectionTitle}" Margin="4,6,0,-10" />
+                    <TextBlock Text="Paired devices" Style="{StaticResource SectionTitle}" Margin="0,4,0,-16" />
                     <Border Style="{StaticResource Rows}">
                         <Grid>
-                            <TextBlock x:Name="NoPaired" Text="None yet. Devices pair when one scans the other’s code." Style="{StaticResource SecondText}" Margin="14" />
+                            <TextBlock x:Name="NoPaired" Text="None yet. Devices pair when one scans the other’s code." Style="{StaticResource SecondText}" Margin="0,16" />
                             <StackPanel x:Name="PairedList" />
                         </Grid>
                     </Border>
 
-                    <TextBlock Text="Help" Style="{StaticResource SectionTitle}" Margin="4,6,0,-10" />
+                    <TextBlock Text="Help" Style="{StaticResource SectionTitle}" Margin="0,4,0,-16" />
                     <StackPanel x:Name="Help" Spacing="8" />
-                    <HyperlinkButton Content="Privacy policy" NavigateUri="https://thisiskurubaran.github.io/Hopdrop/privacy/" />
-                    <TextBlock x:Name="About" Style="{StaticResource SmallText}" Margin="8,0" />
+
+                    <TextBlock Text="About" Style="{StaticResource SectionTitle}" Margin="0,4,0,-16" />
+                    <TextBlock Text="Sends files, folders, photos and text between your devices. Free, open source, and no account."
+                               Style="{StaticResource SecondText}" />
+                    <Border Style="{StaticResource Rows}">
+                        <StackPanel>
+                            <local:Line x:Name="About" Glyph="&#xE946;" Title="Hopdrop" />
+                            <Border Style="{StaticResource Divider}" />
+                            <Button Style="{StaticResource RowButton}" Click="OnLink" Tag="https://github.com/thisiskurubaran/Hopdrop"
+                                    AutomationProperties.Name="Source code">
+                                <local:Line Glyph="&#xE943;" Title="Source code" Warm="True" Detail="GitHub">
+                                    <FontIcon Glyph="&#xE8A7;" Style="{StaticResource SecondIcon}" FontSize="16" />
+                                </local:Line>
+                            </Button>
+                            <Border Style="{StaticResource Divider}" />
+                            <Button Style="{StaticResource RowButton}" Click="OnLink" Tag="https://thisiskurubaran.github.io/Hopdrop/licenses/"
+                                    AutomationProperties.Name="Licenses">
+                                <local:Line Glyph="&#xE8A5;" Title="Licenses" Detail="MIT">
+                                    <FontIcon Glyph="&#xE8A7;" Style="{StaticResource SecondIcon}" FontSize="16" />
+                                </local:Line>
+                            </Button>
+                            <Border Style="{StaticResource Divider}" />
+                            <Button Style="{StaticResource RowButton}" Click="OnLink" Tag="https://thisiskurubaran.github.io/Hopdrop/privacy/"
+                                    AutomationProperties.Name="Privacy policy">
+                                <local:Line Glyph="&#xE72E;" Title="Privacy policy" Warm="True">
+                                    <FontIcon Glyph="&#xE8A7;" Style="{StaticResource SecondIcon}" FontSize="16" />
+                                </local:Line>
+                            </Button>
+                            <Border Style="{StaticResource Divider}" />
+                            <Button Style="{StaticResource RowButton}" Click="OnLink" Tag="https://thisiskurubaran.github.io/Hopdrop/terms/"
+                                    AutomationProperties.Name="Terms of use">
+                                <local:Line Glyph="&#xE8E4;" Title="Terms of use">
+                                    <FontIcon Glyph="&#xE8A7;" Style="{StaticResource SecondIcon}" FontSize="16" />
+                                </local:Line>
+                            </Button>
+                            <Border Style="{StaticResource Divider}" />
+                            <Button Style="{StaticResource RowButton}" Click="OnLink" Tag="https://thisiskurubaran.github.io/Hopdrop/support/"
+                                    AutomationProperties.Name="Report a problem">
+                                <local:Line Glyph="&#xE7BA;" Title="Report a problem" Warm="True">
+                                    <FontIcon Glyph="&#xE8A7;" Style="{StaticResource SecondIcon}" FontSize="16" />
+                                </local:Line>
+                            </Button>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
                 </StackPanel>
                 </ScrollViewer>
 
                 <!-- A transfer has the window to itself. -->
                 <ScrollViewer x:Name="Transfer" Visibility="Collapsed">
-                    <StackPanel Spacing="20" Padding="28" MaxWidth="480" VerticalAlignment="Center">
-                        <Border x:Name="CodeCard" Background="White" CornerRadius="20" Padding="12" HorizontalAlignment="Center">
+                    <StackPanel Spacing="24" Padding="28" MaxWidth="520" VerticalAlignment="Center">
+                        <Border x:Name="CodeCard" Background="White" CornerRadius="8" Padding="12" HorizontalAlignment="Center">
                             <Image x:Name="CodeImage" Width="240" Height="240" AutomationProperties.Name="QR code" />
                         </Border>
                         <local:Journey x:Name="Way" />
-                        <StackPanel Spacing="6">
-                            <TextBlock x:Name="Heading" Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="Heading" Style="{StaticResource DisplayText}" TextAlignment="Center" />
                             <TextBlock x:Name="Details" Style="{StaticResource SecondText}" TextAlignment="Center" IsTextSelectionEnabled="True" />
                         </StackPanel>
-                        <TextBlock x:Name="LinkPin" Style="{StaticResource TitleTextBlockStyle}" Foreground="{ThemeResource AccentBrush}"
+                        <Border x:Name="Readings" Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Padding="16" Spacing="2">
+                                    <TextBlock x:Name="SpeedText" Style="{StaticResource DisplayText}" />
+                                    <TextBlock x:Name="AmountText" Style="{StaticResource SmallText}" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Width="1" Background="{ThemeResource LineBrush}" />
+                                <StackPanel Grid.Column="2" Padding="16" Spacing="2">
+                                    <TextBlock x:Name="LeftText" Style="{StaticResource DisplayText}" />
+                                    <TextBlock x:Name="RouteText" Style="{StaticResource SmallText}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="LinkPin" Style="{StaticResource DisplayText}" Foreground="{ThemeResource AccentBrush}"
                                    TextAlignment="Center" IsTextSelectionEnabled="True" />
                         <Button x:Name="CopyCode" Style="{StaticResource SoftButton}" HorizontalAlignment="Center" Click="OnCopyCode" />
                         <Border x:Name="Arrivals" Style="{StaticResource Rows}">

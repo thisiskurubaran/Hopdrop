@@ -37,7 +37,7 @@ struct Shades {
     /// A pale version of the main color.
     var soft: Pair { (brand.light.mixed(Self.white, 0.9), brand.dark.mixed(Self.night, 0.7)) }
 
-    static let amber = Paint(0xFFC53D), ink = Paint(0x10163A), white = Paint(0xFFFFFF), night = Paint(0x0A0C16)
+    static let amber = Paint(0xFFC53D), ink = Paint(0x10163A), white = Paint(0xFFFFFF), night = Paint(0x08090F)
 
     init(_ choice: String) {
         let own = choice.hasPrefix("#") ? UInt32(choice.dropFirst(), radix: 16) : nil
@@ -52,8 +52,8 @@ struct Shades {
             onBrand = color.contrast(Self.white) >= 4.5 || color.contrast(Self.white) > color.contrast(Self.ink) ? Self.white : Self.ink
             accent = (color.until(5.5, on: light, toward: Paint(0)), color.until(5, on: dark, toward: Self.white))
         } else {
-            brand = (Paint(0x2746E8), Paint(0x3D5AFE))
-            accent = (Paint(0x2746E8), Paint(0x8093FF))
+            brand = (Paint(0x2746E8), Paint(0x3F5CFF))
+            accent = (Paint(0x2746E8), Paint(0x8C9CFF))
         }
     }
 }
@@ -101,11 +101,14 @@ extension View {
     /// Controls take the chosen color. Until one is chosen, those on the Mac
     /// keep the accent color from System Settings.
     func colored() -> some View {
-        #if os(iOS)
-        tint(Theme.accent)
-        #else
-        tint(Palette.shared.choice == "blue" ? nil : Theme.accent)
-        #endif
+        tint(Theme.accent).toggleStyle(Switch())
+    }
+}
+
+/// On in the main color, which stands out more from the knob than the accent does.
+private struct Switch: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration).toggleStyle(.switch).tint(Theme.brand)
     }
 }
 

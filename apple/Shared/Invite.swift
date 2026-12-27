@@ -24,12 +24,12 @@ struct InviteSheet: View {
         }
         .renaming($renaming, name: $name) { finishRenaming($0) }
         .presentationDetents(choosing ? [.large] : [.height(height)])
-        .presentationBackground(Theme.card)
+        .presentationBackground(Theme.canvas)
         .interactiveDismissDisabled()
         #else
         question
             .renaming($renaming, name: $name) { finishRenaming($0) }
-            .presentationBackground(Theme.card)
+            .presentationBackground(Theme.canvas)
             .frame(width: choosing ? 440 : 360, height: choosing ? 480 : nil)
             .interactiveDismissDisabled()
         #endif
@@ -48,21 +48,21 @@ struct InviteSheet: View {
                     .padding(.top, 12)
             }
             VStack(spacing: 6) {
-                Text(t(invite.summary.is_text ? "{0} wants to send text" : "{0} wants to send files", invite.peer)).font(.title2.weight(.semibold))
+                Text(t(invite.summary.is_text ? "{0} wants to send text" : "{0} wants to send files", invite.peer)).type(.title).foregroundStyle(Theme.text)
                 if !invite.summary.is_text && !choosing {
-                    Text(names[0] ?? invite.summary.title).fontWeight(.semibold)
+                    Text(names[0] ?? invite.summary.title).type(.row).foregroundStyle(Theme.text)
                     Text(count(files: invite.summary.files) + ", " + human(invite.summary.size))
-                        .foregroundStyle(.secondary)
+                        .type(.body).foregroundStyle(Theme.second)
                 }
             }
             if !invite.paired {
                 Text(t("You haven’t paired with this device. Accept only if you expect this."))
-                    .font(.callout).foregroundStyle(.secondary)
+                    .type(.detail).foregroundStyle(Theme.second)
             }
             if choosing { list } else if invite.files.count == 1 {
-                Button(t("Rename…")) { rename(0) }.buttonStyle(.borderless).fontWeight(.medium)
+                Button(t("Rename…")) { rename(0) }.buttonStyle(.borderless).type(.row)
             } else if !invite.files.isEmpty {
-                Button(t("Choose or Rename Files…")) { choose() }.buttonStyle(.borderless).fontWeight(.medium)
+                Button(t("Choose or Rename Files…")) { choose() }.buttonStyle(.borderless).type(.row)
             }
             HStack(spacing: 12) {
                 Button(role: .cancel) { model.answer(invite, accept: false) } label: {
@@ -127,12 +127,12 @@ struct InviteSheet: View {
         return HStack(spacing: 12) {
             Button { if skipped.remove(index) == nil { skipped.insert(index) } } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3)
-                        .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                    Image(systemName: on ? "checkmark.square.fill" : "square").font(.title3)
+                        .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.outline))
                     VStack(alignment: .leading) {
-                        Text(names[index] ?? original(index)).lineLimit(2).foregroundStyle(Color.primary)
+                        Text(names[index] ?? original(index)).type(.row).lineLimit(2).foregroundStyle(Theme.text)
                         Text((folder.isEmpty ? "" : folder + ", ") + human(file.size))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .type(.note).foregroundStyle(Theme.second)
                     }
                     Spacer()
                 }

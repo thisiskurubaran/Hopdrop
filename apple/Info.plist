@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ATSApplicationFontsPath</key>
+	<string>.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDocumentTypes</key>
@@ -57,12 +59,19 @@
 	<string>Hopdrop finds and connects to your other devices on this network.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves pictures and videos you receive to Photos.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>HankenGrotesk-Light.ttf</string>
+		<string>HankenGrotesk-Regular.ttf</string>
+		<string>HankenGrotesk-Medium.ttf</string>
+		<string>HankenGrotesk-SemiBold.ttf</string>
+	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>Brand</string>
+		<string>Launch</string>
 	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

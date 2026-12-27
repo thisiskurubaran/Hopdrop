@@ -25,6 +25,8 @@ public sealed partial class MainWindow
         var code = p.State == "waiting" ? now.Code : "";
         CodeCard.Visibility = CopyCode.Visibility = Ui.Show(code != "");
         Way.Visibility = Ui.Show(code == "");
+        var moving = code == "" && p.State == "transferring" && p.Size > 0;
+        Readings.Visibility = Ui.Show(moving);
         LinkPin.Visibility = Ui.Show(code != "" && now.Link?.Pin is not null);
         LinkPin.Text = $"PIN {now.Link?.Pin}";
         ShowArrivals(now);
@@ -43,7 +45,6 @@ public sealed partial class MainWindow
             _ = DrawCode(code);
             return;
         }
-        var moving = p.State == "transferring" && p.Size > 0;
         (Way.From, Way.To) = p.Sending ? (now.Kind, ShapeOf(p.Peer)) : (ShapeOf(p.Peer), now.Kind);
         Way.Fraction = moving ? (double)p.Bytes / p.Size : null;
         Heading.Text = p.State switch
@@ -58,10 +59,10 @@ public sealed partial class MainWindow
         if (p.Peer != "") lines.Add((p.Sending ? "To " : "From ") + p.Peer);
         if (moving)
         {
-            lines.Add($"{Human(p.Bytes)} of {Human(p.Size)}, {Human(speed)}/s");
-            if (speed > 0) lines.Add($"{TimeSpan.FromSeconds((p.Size - p.Bytes) / speed + 1):g} left");
-            if (p.Route == "direct") lines.Add("Direct connection");
-            if (p.Route == "relay") lines.Add("Through a relay");
+            SpeedText.Text = $"{Human(speed)}/s";
+            AmountText.Text = $"{Human(p.Bytes)} of {Human(p.Size)}";
+            LeftText.Text = speed > 0 ? $"{TimeSpan.FromSeconds((p.Size - p.Bytes) / speed + 1):g} left" : "–";
+            RouteText.Text = p.Route switch { "direct" => "Direct connection", "relay" => "Through a relay", _ => "" };
             if (p.ResumedFrom > 0) lines.Add($"Resumed from {Human(p.ResumedFrom)}");
         }
         Details.Text = string.Join("\n", lines);
@@ -87,9 +88,9 @@ public sealed partial class MainWindow
         var shown = string.Join("|", rows);
         if (shown == shownArrivals) return;
         shownArrivals = shown;
-        ArrivalList.Fill(rows.Select(row => (UIElement)new Line
+        ArrivalList.Fill(rows.Select((row, place) => (UIElement)new Line
         {
-            Title = row.Title, Detail = row.Detail, Glyph = row.Glyph,
+            Title = row.Title, Detail = row.Detail, Glyph = row.Glyph, Warm = place % 2 == 1,
             End = row.Copy is { } words ? Ui.Press("Copy", "TextButton", () => Copy(words)) : null,
         }));
     }
