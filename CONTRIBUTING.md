@@ -11,8 +11,8 @@ and what happened. Security problems go by email instead: see [SECURITY.md](SECU
 
 1. For anything large, open an issue first, so that nobody works in vain.
 2. Fork the repository and make a branch.
-3. Make the change. [README.md](README.md) explains how to build each app and where
-   things are.
+3. Make the change. See [how to build each app](docs/building.md) and
+   [where things are](docs/architecture.md).
 4. Run what applies:
 
    | You changed | Run |
