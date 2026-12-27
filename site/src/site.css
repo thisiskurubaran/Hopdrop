@@ -98,11 +98,6 @@ button { font: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .pause { display: none; } }
 
-/* One sentence, very large */
-.promise { padding: var(--gap) var(--edge); border-top: 1px solid var(--line); }
-.promise p { max-width: 14em; color: #fff; font-size: clamp(42px, 7.6vw, 136px); font-weight: 350; line-height: 1.02; letter-spacing: -0.052em; text-wrap: balance; }
-.loud { color: var(--amber); }
-
 /* How it works. First as a plain list; .staged turns it into one scene. */
 .how { border-top: 1px solid var(--line); }
 .step {
@@ -168,7 +163,7 @@ button { font: inherit; }
 
 /* Hopdrop and LocalSend side by side */
 .compare { padding: var(--gap) var(--edge); border-top: 1px solid var(--line); }
-.compare-head, .where-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px clamp(40px, 7vw, 120px); align-items: end; }
+.compare-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px clamp(40px, 7vw, 120px); align-items: end; }
 .views { display: flex; width: fit-content; margin-top: clamp(40px, 5vw, 80px); border: 1px solid var(--line); border-radius: 4px; }
 .views button { padding: 12px 20px; border: 0; background: none; color: #fff; font-size: 17px; line-height: 1.2; cursor: pointer; }
 .views button + button { border-left: 1px solid var(--line); }
@@ -286,15 +281,8 @@ button { font: inherit; }
 .bar { height: 24px; fill: var(--blue); }
 .facts { display: grid; gap: 18px; }
 
-/* Platforms */
-.where { padding: var(--gap) var(--edge); border-top: 1px solid var(--line); }
-.where ul { margin-top: clamp(40px, 5vw, 80px); border-bottom: 1px solid var(--line); }
-.where li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 10.5em; gap: 8px clamp(24px, 4vw, 72px); align-items: baseline; padding: clamp(22px, 2.1vw, 36px) 0; border-top: 1px solid var(--line); }
-.where h3 { font-size: clamp(27px, 2.9vw, 50px); font-weight: 350; letter-spacing: -0.045em; }
-.where li p span { display: block; color: var(--soft); }
 .state { color: #fff; font-size: 17px; }
 .state::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 11px; border: 1px solid var(--soft); border-radius: 50%; }
-.state.good::before { border-color: var(--amber); background: var(--amber); }
 
 /* The plan, version by version. First as a plain list; .travels turns it into a road. */
 .roadmap { padding-top: var(--gap); border-top: 1px solid var(--line); }
@@ -363,7 +351,7 @@ button { font: inherit; }
 .source-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
 code { font: 0.9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 @media (max-width: 899px) {
-  .resume, .compare-head, .where-head, .where li, .privacy-body, .source { grid-template-columns: 1fr; }
+  .resume, .compare-head, .privacy-body, .source { grid-template-columns: 1fr; }
   .resume { gap: 34px; }
   .source > div { padding: 0 var(--edge) 80px; }
 }

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "./hop.js";
 import { Glyph } from "./glyphs.jsx";
-import { STORE_DATE } from "./parts.js";
 
 const page = (path) => import.meta.env.BASE_URL + path;
 
@@ -95,32 +94,3 @@ export function Privacy() {
     </section>
   );
 }
-
-const PLATFORMS = [
-  ["Android", "Android 7 or later", "Needs testing", "Builds and installs. The newest screens still need a try on real phones."],
-  ["iPhone and iPad", "iOS 18 or later", "Needs testing", "Runs, though most testing was in the simulator. Finding nearby devices needs a permission from Apple; until then, use codes. Keep the app open while it sends."],
-  ["Mac", "Apple silicon, macOS 15 or later", "Works", "Keeps receiving from the menu bar. Not notarized, so other Macs warn before opening it."],
-  ["Windows", "", "Not run yet", "In development. It compiles, but nobody has run it yet."],
-  ["Command line", "Mac, Linux, Windows", "Works on the Mac", "On Linux and Windows it passes the automatic tests, but nobody has used it there yet."],
-];
-
-export const Where = () => (
-  <section className="where">
-    <div className="where-head">
-      <h2>Where it runs today</h2>
-      <p>
-        This is an early version, so here is how far along each one is. Android, iPhone and iPad are planned for the stores
-        in {STORE_DATE}. <a href={page("downloads/")}>See all downloads</a>
-      </p>
-    </div>
-    <ul>
-      {PLATFORMS.map(([name, needs, state, status]) => (
-        <li key={name}>
-          <h3>{name}</h3>
-          <p>{status}{needs && <span>{needs}</span>}</p>
-          <span className={`state ${state.startsWith("Works") ? "good" : ""}`}>{state}</span>
-        </li>
-      ))}
-    </ul>
-  </section>
-);
