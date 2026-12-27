@@ -19,6 +19,7 @@ export default defineConfig(({ isSsrBuild }) => ({
             "index.html",
             "404.html",
             "downloads/index.html",
+            "test/index.html",
             "privacy/index.html",
             "terms/index.html",
             "support/index.html",

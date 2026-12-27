@@ -228,7 +228,7 @@ export default function Hero() {
           </p>
           <div className="hero-act">
             <div dangerouslySetInnerHTML={{ __html: stores() }} />
-            <p>Planned for {STORE_DATE}. <a href={`${import.meta.env.BASE_URL}downloads/`}>All downloads</a></p>
+            <p>Planned for {STORE_DATE}. <a href={`${import.meta.env.BASE_URL}downloads/`}>All downloads</a> <a href={`${import.meta.env.BASE_URL}test/`}>Join the test</a></p>
           </div>
         </div>
       </div>

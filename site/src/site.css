@@ -69,6 +69,10 @@ button { font: inherit; }
 .hero h1 { max-width: 9.3em; font-size: min(7.1vw, 13.5vh, 136px); line-height: 0.95; letter-spacing: -0.055em; }
 .hero-words p { max-width: 31em; padding-top: 0.5em; }
 .hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 22px; font-size: 16px; }
+.hero-act a { white-space: nowrap; }
+.hero-act a + a { margin-left: 0.9em; }
+/* The header links to the downloads too, and one line is all that fits. */
+@media (max-width: 560px) { .hero-act a:not(:last-child) { display: none; } .hero-act a + a { margin-left: 0; } }
 .deck { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 var(--edge) 26px; font-size: 16px; }
 .deck > p::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: var(--line); }
 .deck > .sending::before { background: var(--blue); }

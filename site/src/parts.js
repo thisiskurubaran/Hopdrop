@@ -35,6 +35,7 @@ const footer = (base) => `<footer class="foot">
     <ul>
       <li><a href="${base}">Home</a></li>
       <li><a href="${base}downloads/">Downloads</a></li>
+      <li><a href="${base}test/">Join the Android test</a></li>
       <li><a href="${base}support/">Help</a></li>
       <li><a href="${base}privacy/">Privacy policy</a></li>
       <li><a href="${base}terms/">Terms</a></li>
