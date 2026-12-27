@@ -1,0 +1,96 @@
+<div class=box id=box>
+<p>[[Drop files here, or choose them.]]</p>
+<label class=pick>[[Choose files]]<input type=file id=files multiple></label>
+<label class="pick quiet" id=wholes>[[Choose a folder]]<input type=file id=folder webkitdirectory></label>
+</div>
+<form id=note>
+<textarea id=text aria-label="[[Text to send]]" placeholder="[[Or type some text]]"></textarea>
+<button>[[Send text]]</button>
+</form>
+<ul id=list aria-live=polite></ul>
+<noscript><p>[[Sending needs JavaScript. Please turn it on for this page.]]</p></noscript>
+<script nonce="{nonce}">
+const words = {words}, say = text => words[text]
+const $ = id => document.getElementById(id)
+// Phones cannot choose folders.
+if (!('webkitdirectory' in $('folder')) || /iPhone|iPad|Android/.test(navigator.userAgent)) $('wholes').hidden = true
+$('wholes').style.display = $('wholes').hidden ? 'none' : ''
+
+function row(title) {
+  const item = document.createElement('li'), line = document.createElement('div')
+  const name = document.createElement('span'), state = document.createElement('small'), bar = document.createElement('progress')
+  name.textContent = title
+  line.append(name, state)
+  item.append(line, bar)
+  $('list').prepend(item)
+  return {
+    show: (text, part) => { state.textContent = text; if (part !== undefined) bar.value = part },
+    end: text => { state.textContent = text; bar.remove() },
+  }
+}
+
+function ask(method, path, body, moved) {
+  return new Promise((done, fail) => {
+    const request = new XMLHttpRequest()
+    request.open(method, path)
+    if (moved) request.upload.onprogress = event => moved(event.loaded)
+    request.onload = () => request.status < 300 ? done(request.responseText)
+      : fail(Object.assign(new Error(request.responseText || say('Refused')), { final: true }))
+    request.onerror = () => fail(new Error(say('No connection')))
+    request.send(body)
+  })
+}
+
+// One delivery at a time, so that each gets the whole network.
+let queue = Promise.resolve()
+function deliver(files) {
+  files = [...files]
+  if (!files.length) return
+  const path = file => file.webkitRelativePath || file.name
+  const total = files.reduce((sum, file) => sum + file.size, 0)
+  const line = row(files.length === 1 ? path(files[0]) : say('{0} files').replace('{0}', files.length))
+  line.show(say('Waiting'), 0)
+  queue = queue.then(async () => {
+    try {
+      const batch = await ask('POST', 'new', JSON.stringify(files.map(file => ({ path: path(file), size: file.size }))))
+      let sent = 0
+      for (const [index, file] of files.entries()) {
+        for (let left = 3; ; left--) {
+          try {
+            await ask('PUT', batch + '/' + index, file, now => {
+              const part = total ? (sent + Math.min(now, file.size)) / total : 1
+              line.show(Math.floor(part * 100) + '%', part)
+            })
+            break
+          } catch (error) {
+            if (error.final || left <= 0) throw error
+            line.show(say('Trying again'))
+            await new Promise(done => setTimeout(done, 1500))
+          }
+        }
+        sent += file.size
+      }
+      line.end(say('Sent'))
+    } catch (error) { line.end(say('Not sent') + ': ' + error.message) }
+  })
+}
+
+for (const id of ['files', 'folder']) $(id).onchange = event => { deliver(event.target.files); event.target.value = '' }
+$('note').onsubmit = async event => {
+  event.preventDefault()
+  const text = $('text').value
+  if (!text.trim()) return
+  const line = row(text.length > 60 ? text.slice(0, 60) + '…' : text)
+  try { await ask('POST', 'text', text); $('text').value = ''; line.end(say('Sent')) }
+  catch (error) { line.end(say('Not sent') + ': ' + error.message) }
+}
+const over = on => event => { event.preventDefault(); $('box').classList.toggle('over', on) }
+for (const kind of ['dragenter', 'dragover']) addEventListener(kind, over(true))
+addEventListener('dragleave', over(false))
+addEventListener('drop', event => {
+  over(false)(event)
+  // Folders cannot be read this way, and look like files without a type or size.
+  const entries = [...event.dataTransfer.items].map(item => item.webkitGetAsEntry && item.webkitGetAsEntry())
+  deliver([...event.dataTransfer.files].filter((_, index) => !entries[index] || entries[index].isFile))
+})
+</script>

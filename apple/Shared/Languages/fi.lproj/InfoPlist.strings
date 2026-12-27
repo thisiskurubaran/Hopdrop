@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop löytää muut laitteesi tässä verkossa ja yhdistää niihin.";
+NSDownloadsFolderUsageDescription = "Vastaanotetut tiedostot tallennetaan Lataukset-kansioon.";
+NSPhotoLibraryAddUsageDescription = "Tallentaa vastaanottamasi kuvat ja videot Kuviin.";
+NSCameraUsageDescription = "Skannaa muiden laitteidesi näyttämiä koodeja.";

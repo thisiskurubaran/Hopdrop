@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop vindt je andere apparaten op dit netwerk en maakt er verbinding mee.";
+NSDownloadsFolderUsageDescription = "Ontvangen bestanden worden bewaard in Downloads.";
+NSPhotoLibraryAddUsageDescription = "Bewaart ontvangen foto’s en video’s in Foto’s.";
+NSCameraUsageDescription = "Om codes te scannen die je andere apparaten tonen.";

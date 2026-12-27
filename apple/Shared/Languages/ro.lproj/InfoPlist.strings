@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop găsește celelalte dispozitive ale tale din această rețea și se conectează la ele.";
+NSDownloadsFolderUsageDescription = "Fișierele primite se salvează în Descărcări.";
+NSPhotoLibraryAddUsageDescription = "Salvează în Poze pozele și videoclipurile primite.";
+NSCameraUsageDescription = "Pentru a scana codurile afișate de celelalte dispozitive ale tale.";

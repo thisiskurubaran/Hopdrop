@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hopdrop licenses</title>
+    <meta name="description" content="Hopdrop’s MIT license and the licenses of the software it is built with." />
+    <link rel="canonical" href="https://thisiskurubaran.github.io/Hopdrop/licenses/" />
+    <!--head-->
+  </head>
+  <body>
+    <!--header-->
+    <main id="main" class="paper">
+      <div class="paper-head">
+        <h1>Licenses</h1>
+        <p>Hopdrop is open source, and stands on a lot of other people’s work.</p>
+      </div>
+      <div class="paper-body">
+        <nav class="paper-nav" aria-label="On this page">
+          <a href="#hopdrop">Hopdrop</a>
+          <a href="#core">In every app</a>
+          <a href="#android">Android app</a>
+          <a href="#windows">Windows app</a>
+          <a href="#site">This website</a>
+        </nav>
+        <div class="text">
+          <h2 id="hopdrop">Hopdrop</h2>
+          <div class="legal">
+          <p>MIT License</p>
+          <p>Copyright (c) 2026 Hopdrop contributors</p>
+          <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+          <p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+          <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+          </div>
+          <h2 id="core">In every app</h2>
+          <p>These are the main parts of the core that all apps share. The full list, with exact versions, is in <code>Cargo.lock</code> in the source code.</p>
+          <table class="stack">
+          <thead><tr><th>Part</th><th>License</th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><a href="https://github.com/n0-computer/iroh">iroh, iroh-relay, noq, n0-future</a></th><td>MIT or Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/n0-computer/iroh-address-lookups">iroh-mdns-address-lookup</a></th><td>MIT or Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/tokio-rs/tokio">Tokio, tokio-util</a></th><td>MIT</td></tr>
+          <tr><th scope="row"><a href="https://github.com/tokio-rs/axum">axum</a></th><td>MIT</td></tr>
+          <tr><th scope="row"><a href="https://github.com/hyperium/hyper">hyper</a></th><td>MIT</td></tr>
+          <tr><th scope="row"><a href="https://github.com/rustls/rustls">rustls</a></th><td>Apache-2.0, ISC or MIT</td></tr>
+          <tr><th scope="row"><a href="https://github.com/rustls">tokio-rustls, rcgen</a></th><td>MIT or Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/briansmith/ring">ring</a></th><td>Apache-2.0 and ISC</td></tr>
+          <tr><th scope="row"><a href="https://github.com/dalek-cryptography/curve25519-dalek">ed25519-dalek</a></th><td>BSD-3-Clause</td></tr>
+          <tr><th scope="row"><a href="https://github.com/BLAKE3-team/BLAKE3">BLAKE3</a></th><td>CC0-1.0 or Apache-2.0 (also with the LLVM exception)</td></tr>
+          <tr><th scope="row"><a href="https://github.com/serde-rs/serde">Serde, serde_json, anyhow</a></th><td>MIT or Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/jamesmunns/postcard">postcard</a></th><td>MIT or Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/rust-random/getrandom">getrandom</a></th><td>MIT or Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/ia0/data-encoding">data-encoding</a></th><td>MIT</td></tr>
+          <tr><th scope="row"><a href="https://github.com/shellrow/netdev">netdev</a></th><td>MIT</td></tr>
+          <tr><th scope="row"><a href="https://github.com/clap-rs/clap">clap, qrcode (command line)</a></th><td>MIT or Apache-2.0</td></tr>
+          </tbody>
+          </table>
+          <h2 id="android">Android app</h2>
+          <table class="stack">
+          <thead><tr><th>Part</th><th>License</th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><a href="https://developer.android.com/jetpack/androidx">Jetpack Compose, Material 3, AndroidX</a></th><td>Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/journeyapps/zxing-android-embedded">ZXing Android Embedded</a></th><td>Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/zxing/zxing">ZXing core</a></th><td>Apache-2.0</td></tr>
+          <tr><th scope="row"><a href="https://github.com/jni-rs/jni-rs">jni (Rust)</a></th><td>MIT or Apache-2.0</td></tr>
+          </tbody>
+          </table>
+          <h2 id="windows">Windows app</h2>
+          <table class="stack">
+          <thead><tr><th>Part</th><th>License</th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><a href="https://github.com/microsoft/WindowsAppSDK">Windows App SDK</a></th><td>Microsoft’s own license terms</td></tr>
+          <tr><th scope="row"><a href="https://github.com/codebude/QRCoder">QRCoder</a></th><td>MIT</td></tr>
+          </tbody>
+          </table>
+          <h2 id="site">This website</h2>
+          <p>None of these are part of the apps.</p>
+          <table class="stack">
+          <thead><tr><th>Part</th><th>License</th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><a href="https://gsap.com/standard-license">GSAP</a></th><td>GSAP’s standard “no charge” license, © Webflow. It is free to use, but it is not an open-source license.</td></tr>
+          <tr><th scope="row"><a href="https://github.com/motiondivision/motion">Motion</a></th><td><a href="/Hopdrop/notices/motion.txt">MIT</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/facebook/react">React</a></th><td><a href="/Hopdrop/notices/react.txt">MIT</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/naipefoundry/gabarito">Gabarito</a></th><td><a href="/Hopdrop/notices/gabarito.txt">SIL Open Font License 1.1</a>, © 2023 The Gabarito Project Authors</td></tr>
+          <tr><th scope="row"><a href="https://github.com/marcologous/hanken-grotesk">Hanken Grotesk</a></th><td><a href="/Hopdrop/notices/hanken-grotesk.txt">SIL Open Font License 1.1</a>, © 2021 The Hanken Grotesk Project Authors</td></tr>
+          </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <!--footer-->
+  </body>
+</html>

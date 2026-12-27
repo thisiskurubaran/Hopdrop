@@ -1,0 +1,10 @@
+name: Suggest something
+description: An idea for Hopdrop
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation first, then your idea.
+    validations:
+      required: true

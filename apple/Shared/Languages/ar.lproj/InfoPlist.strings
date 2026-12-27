@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "يعثر Hopdrop على أجهزتك الأخرى على هذه الشبكة ويتصل بها.";
+NSDownloadsFolderUsageDescription = "تُحفظ الملفات المستلمة في التنزيلات.";
+NSPhotoLibraryAddUsageDescription = "لحفظ الصور والفيديوهات التي تستلمها في تطبيق الصور.";
+NSCameraUsageDescription = "لمسح الرموز التي تعرضها أجهزتك الأخرى.";

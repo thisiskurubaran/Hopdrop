@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop finder og forbinder til dine andre enheder på dette netværk.";
+NSDownloadsFolderUsageDescription = "Modtagne filer gemmes i Overførsler.";
+NSPhotoLibraryAddUsageDescription = "Gemmer modtagne billeder og videoer i Fotos.";
+NSCameraUsageDescription = "Scan koder, som dine andre enheder viser.";

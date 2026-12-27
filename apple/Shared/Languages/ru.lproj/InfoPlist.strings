@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop находит другие ваши устройства в этой сети и подключается к ним.";
+NSDownloadsFolderUsageDescription = "Полученные файлы сохраняются в Загрузки.";
+NSPhotoLibraryAddUsageDescription = "Сохраняет полученные фото и видео в Фото.";
+NSCameraUsageDescription = "Сканируйте коды, показанные другими вашими устройствами.";

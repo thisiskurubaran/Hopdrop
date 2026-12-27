@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop এই নেটওয়ার্কে আপনার অন্য ডিভাইস খুঁজে কানেক্ট করে।";
+NSDownloadsFolderUsageDescription = "রিসিভ করা ফাইল ডাউনলোড ফোল্ডারে সেভ হয়।";
+NSPhotoLibraryAddUsageDescription = "আপনার রিসিভ করা ছবি ও ভিডিও Photos-এ সেভ করে।";
+NSCameraUsageDescription = "আপনার অন্য ডিভাইসে দেখানো কোড স্ক্যান করুন।";

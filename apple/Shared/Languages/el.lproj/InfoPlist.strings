@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Το Hopdrop βρίσκει τις άλλες συσκευές σας σε αυτό το δίκτυο και συνδέεται με αυτές.";
+NSDownloadsFolderUsageDescription = "Τα ληφθέντα αρχεία αποθηκεύονται στις Λήψεις.";
+NSPhotoLibraryAddUsageDescription = "Αποθηκεύει στις Φωτογραφίες τις εικόνες και τα βίντεο που λαμβάνετε.";
+NSCameraUsageDescription = "Σαρώστε κωδικούς που εμφανίζουν οι άλλες συσκευές σας.";

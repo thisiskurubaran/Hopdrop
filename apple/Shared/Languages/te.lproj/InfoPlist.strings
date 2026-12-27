@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop ఈ నెట్‌వర్క్‌లో మీ ఇతర పరికరాలను కనుగొని కనెక్ట్ చేస్తుంది.";
+NSDownloadsFolderUsageDescription = "అందిన ఫైల్స్ డౌన్‌లోడ్‌లలో సేవ్ అవుతాయి.";
+NSPhotoLibraryAddUsageDescription = "మీరు అందుకునే ఫోటోలు, వీడియోలను Photosలో సేవ్ చేస్తుంది.";
+NSCameraUsageDescription = "మీ ఇతర పరికరాలు చూపే కోడ్‌లను స్కాన్ చేయండి.";

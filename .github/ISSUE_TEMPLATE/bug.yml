@@ -1,0 +1,31 @@
+name: Something doesn't work
+description: Report a bug in one of the apps
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Devices
+      description: Both of them, with their system version
+      placeholder: Pixel 9 (Android 16) to MacBook Air (macOS 27)
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Hopdrop version
+      placeholder: "0.1"
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: How were they connected?
+      options:
+        - Same Wi-Fi or cable network
+        - Different networks
+        - A web link in a browser
+        - Not sure

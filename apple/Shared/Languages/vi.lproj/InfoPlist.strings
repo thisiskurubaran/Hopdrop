@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop tìm và kết nối với các thiết bị khác của bạn trên mạng này.";
+NSDownloadsFolderUsageDescription = "Tệp nhận được sẽ lưu vào mục Tải về.";
+NSPhotoLibraryAddUsageDescription = "Lưu ảnh và video bạn nhận vào ứng dụng Ảnh.";
+NSCameraUsageDescription = "Quét mã hiển thị trên các thiết bị khác của bạn.";

@@ -1,0 +1,4 @@
+NSLocalNetworkUsageDescription = "Hopdrop v této síti vyhledává vaše další zařízení a připojuje se k nim.";
+NSDownloadsFolderUsageDescription = "Přijaté soubory se ukládají do složky Stažené.";
+NSPhotoLibraryAddUsageDescription = "Ukládá přijaté fotky a videa do Fotek.";
+NSCameraUsageDescription = "Skenujte kódy zobrazené na vašich dalších zařízeních.";

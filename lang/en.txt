@@ -1,0 +1,424 @@
+the folder you chose is not available
+cannot create {0}
+cannot save {0}
+{0} is not available
+allow storage access for Hopdrop in Settings
+cannot write {0}
+cannot remove the temporary copy of {0}
+Storage is not available
+Saving
+Saved: {0}
+Received, but could not save: {0}
+Choose another folder in Settings, or it will try again after the next transfer.
+That folder cannot be used.
+There is nothing on the clipboard that can be sent.
+Point at the Hopdrop code
+Chosen folder
+The file is gone, or no app can open it.
+No app on this phone can show that folder.
+The folder {0} is empty.
+That folder has more than 800 files. Send it as a zip file.
+That item cannot be sent.
+Cannot open that file.
+Folder
+Rename
+Name
+Save
+Leave it empty for the usual name.
+Not finished
+Sent
+Received
+Not everyone got it. {0}
+Copy text
+Open
+Open folder
+Dismiss
+1 file
+{0} files
+Receive with a code
+Receive through a link
+Others send from a browser, without the app
+Get files from {0}
+Works while that device is showing a code.
+Clear
+What you receive is listed here.
+Clear the list?
+The files stay where they are.
+Cancel
+Visible to nearby devices
+Receiving is off
+Receiving
+Everyone nearby can send to you without asking.
+Paired devices and favorites can send to you without asking.
+You’re always asked before anything is received.
+More options
+From {0}
+Close
+Information
+Remove from list
+Sending
+Send to
+Back
+Select
+Done
+Scan a code to receive
+Wrong PIN
+PIN needed
+PIN
+Send
+{0} asks for the PIN shown in its Hopdrop settings.
+Send text
+Text or link
+Next
+Nearby
+Not connected
+Looking for devices
+Search again
+Connect to Wi-Fi to find devices nearby.
+Open Hopdrop on the other device.
+Enter an address
+Help
+Paired
+Such as 192.168.1.20, or just 20
+Find
+Favorite
+{0} items
+Hide
+Show
+Remove {0}
+Add more
+Someone else
+Show a code
+Scan it with Hopdrop on any network
+Share a web link
+Opens in a browser, without the app
+Choose devices
+Send to 1 device
+Send to {0} devices
+Appearance
+Paired devices
+None yet
+Advanced
+Local network only
+About
+Version {0}
+Report a problem
+Sends files, folders, photos and text between your devices. Free, open source, and no account.
+Version
+Package name
+Copied
+Copy
+Source code
+Licenses
+Privacy policy
+Terms of use
+System
+Light
+Dark
+Others can find this device and send to it.
+Accept from known devices
+Paired devices and favorites can send without asking.
+Accept from everyone
+Anyone on your network can send without asking.
+Ask new devices for a PIN
+Known devices don’t need it.
+4 to 32 characters. Leave it empty for a new one.
+Received files
+Save to
+Downloads
+Use Downloads
+Save to gallery
+Pictures and videos go to the gallery instead of the folder.
+Keep a list of what you receive
+Close results by themselves
+After a few seconds. Text stays until you close it.
+Type
+Phone
+Tablet
+Laptop
+Desktop
+Model
+Leave it empty for the usual one.
+If another device can’t find this one, enter the address or just the number there.
+Theme
+Language
+Animations
+Turned off for all apps in this phone’s settings.
+Devices pair when one scans the other’s code
+Remove
+Remove {0}?
+You’ll need a new code to pair again.
+Contacts no outside server. Devices on other networks can’t be reached.
+Automatic
+{0} (now {1})
+Port
+For direct connections and web links. From 1024 to 65535, or empty to let the system choose. Changing it stops a running transfer.
+{0} (not connected)
+Network
+Search time
+The network is where web links open and Hopdrop searches. The search time is how long each device may take to answer.
+Restart the connection
+Can help when devices don’t find each other. Stops a running transfer.
+Like the wallpaper
+Color
+Any color
+Hue
+Strength
+Brightness
+{0} wants to send text
+{0} wants to send files
+You haven’t paired with this device. Accept only if you expect this.
+Choose or rename files
+Rename file
+Decline
+Accept
+Accept 1 file
+Accept {0} files
+Rename favorite
+Send to {0}
+Remove from favorites
+Add to favorites
+Send an app
+No apps besides those that came with the phone.
+Anyone with the link can send files and text to this device from a browser on this network.
+Anyone with the link can download this in a browser on this network.
+Require a PIN
+Your own PIN
+4 to 32 characters
+Leave it empty to have one chosen
+Ask me about each visitor
+Encrypt
+Browsers warn first, because they don’t know this device’s certificate.
+Without this, others on the network could read along.
+Open link
+Share
+Settings
+Open this link to send to this device
+Open this link in a browser
+Scan with Hopdrop
+The browser warns about the certificate first. Continue if the address matches.
+The other device must be on this network.
+This also pairs the two devices.
+Copy link
+Copy code
+{0} opened the link
+Don’t allow
+Allow
+Reading files
+Waiting for them to accept
+Connecting
+Connection lost, resuming
+To {0}
+{0}/s
+{0} of {1}
+{0} left
+Direct connection
+Through a relay
+Resumed from {0}
+Resuming
+Not sent
+Waiting
+Stop
+QR code
+Transfers
+Waiting to resume
+Waiting for the other device
+Receive
+Scan
+Something went wrong
+OK
+For a device on this network that doesn’t show up. Hopdrop must be open on it. You can type just the last number.
+Chosen for you
+Anyone with the link can send files and text to this device from a browser, without the app.
+Anyone with the link can download this in a browser, without the app.
+A PIN needs 4 to 32 characters.
+Browsers show a warning first, because they don’t know this device’s certificate. The link works on this network only.
+Without encryption, others on the network could read along. The link works on this network only.
+Show in Finder
+Show in Files
+In {0}
+In Photos
+moved or deleted
+Hopdrop Help
+Send Files
+Send from Clipboard
+Show Received
+{0} wants to send something
+Open Hopdrop
+Quit Hopdrop
+Select None
+Select All
+Rename {0}
+The folder you chose is gone, so files go to Hopdrop’s own folder again.
+Files
+Photos
+Text
+Paste
+Send Photos
+Open or Share
+Saved in Photos.
+Saved in {0} and in Photos.
+Saved in {0}.
+Saved in Files, under On My iPad > Hopdrop and in Photos.
+Saved in Files, under On My iPad > Hopdrop.
+Saved in Files, under On My iPhone > Hopdrop and in Photos.
+Saved in Files, under On My iPhone > Hopdrop.
+Send to several devices at once
+Drop files or folders here
+This device
+General
+Devices
+Open at login
+Waits in the menu bar, ready to receive.
+Show in the share menu
+For sending from other apps.
+Address
+Number
+Save to {0} Again
+Save to Photos
+Pictures and videos go to Photos instead of the folder.
+Hopdrop contacts no outside server, so devices on other networks can’t be reached. Changing this stops a running transfer.
+From 1024 to 65535. Leave it empty to let the system choose.
+Port in use
+For direct connections and web links. Useful behind a firewall. Changing this stops a running transfer.
+Where web links open and Hopdrop searches, and how long each device may take to answer.
+None yet. Devices pair when one scans the other’s code.
+Text to send
+Point the camera at the code on the other device.
+For devices without Hopdrop. They send from a browser.
+Code
+Paste a code
+On the other device, choose what to send, then Show a Code and Copy Code.
+No Camera
+Allow the camera in Settings, or paste the code below.
+Apps
+Blue
+Black
+Green
+Red
+Purple
+Orange
+Send with Hopdrop
+Hopdrop finds and connects to your other devices on this network.
+Received files are saved in Downloads.
+Saves pictures and videos you receive to Photos.
+Scan codes shown by your other devices.
+The other device declined.
+The other device is busy with another transfer.
+The other device needs a PIN.
+This device needs a PIN.
+Too many wrong PINs. Try again in a minute.
+This device is not allowed, or the code was already used.
+The sender is no longer waiting.
+That device is not receiving right now.
+This device is not receiving right now.
+Use a port from 1024 to 65535, except 53418 to 53421.
+not connected to a network
+could not reach the other device
+that device is no longer nearby
+no paired device yet
+the other device went away
+the other device hung up
+the other device stopped responding
+the connection was cut
+something else is already being sent
+something else is already being received
+these files are already being received
+the sender has nothing for this device any more
+the sender now offers something else
+the sender stopped early
+sending stopped
+some data arrived damaged; fetching it again
+some data arrived damaged; the other device will retry
+a file changed after sending started; send it again
+a file became shorter while sending
+the file changed while sending
+there is no text to send
+that text is too long; send it as a file
+that text is empty or too long
+there are no files to send
+choose at least one file
+cannot send a whole disk
+that file could not be opened
+cannot save the file
+this is not a Hopdrop code
+the Hopdrop code is damaged
+that is not Hopdrop
+too many deliveries at once
+No device with Hopdrop open answered at {0}.
+"{0}" is not an address or a known device
+Port {0} is taken by Hopdrop itself.
+Could not open port {0}
+that is more than {0} files; send an archive
+{0} is still being written
+{0} is not a folder.
+{0} is damaged
+cannot open {0}
+cannot read {0}
+cannot write to {0}
+cannot save as {0}
+The sender can see it next to the link.
+The receiver can see it next to the link.
+Enter the PIN
+That is not the right PIN.
+The sender has to allow this. The page opens by itself.
+The receiver has to allow this. The page opens by itself.
+Waiting for approval
+You were not let in
+Ask for a new link.
+Too many tries
+Shared with you
+Reload this page first.
+That file is not expected.
+Open the page of the link first.
+This file changed. Ask for a new link.
+Drop files here, or choose them.
+Choose files
+Choose a folder
+Or type some text
+Sending needs JavaScript. Please turn it on for this page.
+Refused
+No connection
+Trying again
+Troubleshooting
+A device doesn’t show up
+Open Hopdrop on it, and make sure both devices are on the same Wi-Fi network. Then search again. If it still doesn’t show up, enter its address: the other device shows it in Settings, under This Device.
+No device shows up at all
+Guest and hotel networks often keep devices apart. Use a home network or a phone’s hotspot, or show a code and scan it. Codes also work between different networks, unless “Local network only” is on.
+It uses the wrong network
+With a VPN, or with Wi-Fi and a cable at once, choose the network in Settings, under Advanced. It decides where web links open and where Hopdrop searches.
+The other device can’t send to this one
+Check that “Receiving” is on in Settings. Only one transfer runs at a time, so stop any other first. Every device needs the same version of Hopdrop.
+A firewall is in the way
+Allow Hopdrop in the firewall. If it needs a port number, choose a fixed port in Settings, under Advanced, and allow it for TCP and UDP. Also allow TCP 53418, which is used to find devices.
+A transfer stopped
+Send the same files again. Hopdrop continues where it stopped. On an iPhone, keep Hopdrop on the screen during a transfer.
+The browser warns about a web link
+That is expected for encrypted links. Hopdrop makes its own certificate, which no browser knows. Continue if the address matches the one that Hopdrop shows.
+Ways to Send
+To one device
+Choose what to send, then tap a device. It asks the other person before anything is sent.
+To several devices
+Choose what to send, then Select, then the devices. Each one accepts or declines for itself.
+With a code
+Show a code and scan it with Hopdrop on the other device. This works on any network and also pairs the two devices.
+With a web link
+For devices without Hopdrop. They open the link in a browser on the same network and download the files.
+Receiving through a link
+The other way round: open a link in a browser on any device, and send files or text to this one.
+Privacy
+Your files
+Files and text go from device to device. Every connection between Hopdrop apps is encrypted from end to end, and every file is checked after it arrives. Hopdrop keeps no copies elsewhere.
+Outside servers
+To connect devices on different networks, Hopdrop uses public servers run by the makers of iroh. They see device IDs and network addresses, but not names or contents. If no direct connection is possible, encrypted data passes through them. “Local network only” turns all of this off.
+People nearby
+Others on your network can see this device’s name, type and model while Receiving is on.
+Web links
+Without encryption, others on the network could read what passes through a web link. Turn on encryption, or use links only on networks you trust.
+No tracking
+Hopdrop has no account, no ads and no statistics.
+What’s New
+• Send photos, folders, text, the clipboard and apps together\n• Send to several devices at once\n• Favorites, and finding devices by address\n• Web links with a PIN and approval\n• Hopdrop continues where it stopped
+• Receive through a link, from any browser\n• Accept only some files, and rename them first\n• Accept from known devices without asking\n• Choose where files are saved\n• A list of what you received\n• Pictures and videos go to Photos or the gallery\n• Accept from everyone, or turn receiving off
+• Every connection between Hopdrop apps is encrypted from end to end, and every file is checked after it arrives\n• Encrypted web links, and your own PIN for them\n• A PIN for new devices that want to send to you\n• Hopdrop has no account, no ads and no statistics
+• Hopdrop in more than 30 languages\n• Any main color\n• Name, type and model of this device\n• Theme, color and animation settings\n• Fixed port, choice of network and search time\n• Troubleshooting and explanations\n• On the Mac: “Hopdrop” in the share menu of other apps, keys to accept or decline, and opening at login
