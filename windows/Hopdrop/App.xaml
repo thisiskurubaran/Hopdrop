@@ -11,61 +11,149 @@
             <!-- The same flat colors as on the other systems, from the logo. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#F4F5F8" />
-                    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="SecondBrush" Color="#5E6373" />
-                    <SolidColorBrush x:Key="LineBrush" Color="#DFE1E8" />
-                    <SolidColorBrush x:Key="QuietBrush" Color="#E9EBF0" />
-                    <SolidColorBrush x:Key="SoftBrush" Color="#E9EDFC" />
+                    <SolidColorBrush x:Key="CanvasBrush" Color="#F4F6FD" />
+                    <SolidColorBrush x:Key="TextBrush" Color="#10163A" />
+                    <SolidColorBrush x:Key="SecondBrush" Color="#56608A" />
+                    <SolidColorBrush x:Key="LineBrush" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="OutlineBrush" Color="#7480AB" />
+                    <SolidColorBrush x:Key="RaisedBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="AccentBrush" Color="#2746E8" />
                     <SolidColorBrush x:Key="BrandBrush" Color="#2746E8" />
-                    <SolidColorBrush x:Key="OnBrandBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="WarmBrush" Color="#FFF1D0" />
-                    <SolidColorBrush x:Key="OnWarmBrush" Color="#8A5A00" />
-                    <SolidColorBrush x:Key="GoodBrush" Color="#23A455" />
                     <SolidColorBrush x:Key="AmberBrush" Color="#FFC53D" />
-                    <SolidColorBrush x:Key="CaseBrush" Color="#20232F" />
-                    <SolidColorBrush x:Key="OffBrush" Color="#B9BDCA" />
+                    <SolidColorBrush x:Key="PrimaryBrush" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#08090F" />
+                    <SolidColorBrush x:Key="OnWarmBrush" Color="#8A5A00" />
+                    <SolidColorBrush x:Key="WarmDotsBrush" Color="#D08A00" />
+                    <SolidColorBrush x:Key="NearBrush" Color="#A3AEDB" />
+                    <SolidColorBrush x:Key="FarBrush" Color="#CDD4EC" />
+                    <SolidColorBrush x:Key="OffBrush" Color="#A9B1CE" />
                     <SolidColorBrush x:Key="ShadeBrush" Color="#000000" />
-                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#F4F6FD" />
+                    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#F4F6FD" />
+                    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#F4F6FD" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#CBD2EA" />
+                    <!-- Windows' own controls. High contrast keeps its own. -->
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#10163A" />
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#56608A" />
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#F4F6FD" />
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#F4F6FD" />
+                    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#CBD2EA" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#F4F6FD" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#7480AB" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#7480AB" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#7480AB" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7480AB" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#08090F" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2746E8" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2746E8" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#08090F" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#2746E8" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#2746E8" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#08090F" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2746E8" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#2746E8" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#0C0D11" />
-                    <SolidColorBrush x:Key="CardBrush" Color="#191B22" />
-                    <SolidColorBrush x:Key="SecondBrush" Color="#A9ADBB" />
-                    <SolidColorBrush x:Key="LineBrush" Color="#30333E" />
-                    <SolidColorBrush x:Key="QuietBrush" Color="#2A2D37" />
-                    <SolidColorBrush x:Key="SoftBrush" Color="#19235C" />
-                    <SolidColorBrush x:Key="AccentBrush" Color="#8093FF" />
-                    <SolidColorBrush x:Key="BrandBrush" Color="#3D5AFE" />
-                    <SolidColorBrush x:Key="OnBrandBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="WarmBrush" Color="#3A2F16" />
-                    <SolidColorBrush x:Key="OnWarmBrush" Color="#FFC53D" />
-                    <SolidColorBrush x:Key="GoodBrush" Color="#4CC97B" />
+                    <SolidColorBrush x:Key="CanvasBrush" Color="#08090F" />
+                    <SolidColorBrush x:Key="TextBrush" Color="#F2F4FF" />
+                    <SolidColorBrush x:Key="SecondBrush" Color="#97A2CF" />
+                    <SolidColorBrush x:Key="LineBrush" Color="#262E55" />
+                    <SolidColorBrush x:Key="OutlineBrush" Color="#6D78A8" />
+                    <SolidColorBrush x:Key="RaisedBrush" Color="#10142A" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#8C9CFF" />
+                    <SolidColorBrush x:Key="BrandBrush" Color="#3F5CFF" />
                     <SolidColorBrush x:Key="AmberBrush" Color="#FFC53D" />
-                    <SolidColorBrush x:Key="CaseBrush" Color="#565C70" />
-                    <SolidColorBrush x:Key="OffBrush" Color="#343846" />
+                    <SolidColorBrush x:Key="PrimaryBrush" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#08090F" />
+                    <SolidColorBrush x:Key="OnWarmBrush" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="WarmDotsBrush" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="NearBrush" Color="#38458A" />
+                    <SolidColorBrush x:Key="FarBrush" Color="#222B57" />
+                    <SolidColorBrush x:Key="OffBrush" Color="#4A5480" />
                     <SolidColorBrush x:Key="ShadeBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#08090F" />
+                    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#08090F" />
+                    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#08090F" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#262E55" />
+                    <!-- Windows' own controls. High contrast keeps its own. -->
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#F2F4FF" />
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#97A2CF" />
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#10142A" />
+                    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#10142A" />
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#262E55" />
+                    <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="#262E55" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#10142A" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#262E55" />
+                    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#08090F" />
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#262E55" />
+                    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#08090F" />
+                    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#262E55" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#262E55" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#262E55" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#08090F" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#6D78A8" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#6D78A8" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#6D78A8" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#6D78A8" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#08090F" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#3F5CFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#3F5CFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#08090F" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3F5CFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#3F5CFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#08090F" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#FFC53D" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#3F5CFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#3F5CFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
-                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
-                    <SolidColorBrush x:Key="CardBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="CanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="TextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="SecondBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="LineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-                    <SolidColorBrush x:Key="QuietBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
-                    <SolidColorBrush x:Key="SoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="OutlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="RaisedBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="AccentBrush" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="BrandBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-                    <SolidColorBrush x:Key="OnBrandBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
-                    <SolidColorBrush x:Key="WarmBrush" Color="{ThemeResource SystemColorWindowColor}" />
-                    <SolidColorBrush x:Key="OnWarmBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-                    <SolidColorBrush x:Key="GoodBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="AmberBrush" Color="{ThemeResource SystemColorHotlightColor}" />
-                    <SolidColorBrush x:Key="CaseBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="PrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="OnPrimaryBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+                    <SolidColorBrush x:Key="OnWarmBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="WarmDotsBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="NearBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+                    <SolidColorBrush x:Key="FarBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
                     <SolidColorBrush x:Key="OffBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
                     <SolidColorBrush x:Key="ShadeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
@@ -75,112 +163,103 @@
             <Color x:Key="SystemAccentColorDark2">#1F39C2</Color>
             <Color x:Key="SystemAccentColorDark3">#182D9B</Color>
             <Color x:Key="SystemAccentColorLight1">#5C74FF</Color>
-            <Color x:Key="SystemAccentColorLight2">#8093FF</Color>
+            <Color x:Key="SystemAccentColorLight2">#8C9CFF</Color>
             <Color x:Key="SystemAccentColorLight3">#A6B3FF</Color>
 
-            <!-- Surfaces -->
+            <!-- One font for each weight. Letters that they lack come from Segoe UI. -->
+            <FontFamily x:Key="LightFont">ms-appx:///Fonts/hanken_light.ttf#Hanken Grotesk</FontFamily>
+            <FontFamily x:Key="PlainFont">ms-appx:///Fonts/hanken_regular.ttf#Hanken Grotesk</FontFamily>
+            <FontFamily x:Key="MediumFont">ms-appx:///Fonts/hanken_medium.ttf#Hanken Grotesk</FontFamily>
+            <FontFamily x:Key="StrongFont">ms-appx:///Fonts/hanken_semibold.ttf#Hanken Grotesk</FontFamily>
+            <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Fonts/hanken_regular.ttf#Hanken Grotesk</FontFamily>
+
+            <!-- Surfaces: thin frames and lines, nothing filled -->
             <Style x:Key="Card" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource CardBrush}" />
-                <Setter Property="CornerRadius" Value="20" />
-                <Setter Property="Padding" Value="20" />
+                <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
             </Style>
-            <Style x:Key="Rows" TargetType="Border" BasedOn="{StaticResource Card}">
-                <Setter Property="Padding" Value="4" />
-            </Style>
-            <Style x:Key="Picture" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource SoftBrush}" />
-                <Setter Property="CornerRadius" Value="16" />
-            </Style>
-            <Style x:Key="SoftChip" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource SoftBrush}" />
-                <Setter Property="CornerRadius" Value="12" />
-                <Setter Property="Width" Value="40" />
-                <Setter Property="Height" Value="40" />
-            </Style>
-            <Style x:Key="WarmChip" TargetType="Border" BasedOn="{StaticResource SoftChip}">
-                <Setter Property="Background" Value="{ThemeResource WarmBrush}" />
-            </Style>
-            <Style x:Key="BigSoftChip" TargetType="Border" BasedOn="{StaticResource SoftChip}">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="CornerRadius" Value="16" />
-                <Setter Property="Width" Value="56" />
-                <Setter Property="Height" Value="56" />
-            </Style>
-            <Style x:Key="BigWarmChip" TargetType="Border" BasedOn="{StaticResource WarmChip}">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="CornerRadius" Value="16" />
-                <Setter Property="Width" Value="56" />
-                <Setter Property="Height" Value="56" />
+            <Style x:Key="Rows" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />
+                <Setter Property="BorderThickness" Value="0,1,0,1" />
             </Style>
             <Style x:Key="Divider" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource LineBrush}" />
                 <Setter Property="Height" Value="1" />
-                <Setter Property="Margin" Value="66,0,12,0" />
-                <Setter Property="Opacity" Value="0.7" />
             </Style>
             <Style x:Key="Dashed" TargetType="Rectangle">
                 <Setter Property="Stroke" Value="{ThemeResource LineBrush}" />
-                <Setter Property="StrokeThickness" Value="1.5" />
-                <Setter Property="RadiusX" Value="20" />
-                <Setter Property="RadiusY" Value="20" />
-            </Style>
-            <Style x:Key="PrimaryFace" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource BrandBrush}" />
-                <Setter Property="CornerRadius" Value="18" />
-                <Setter Property="Height" Value="36" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="RadiusX" Value="8" />
+                <Setter Property="RadiusY" Value="8" />
             </Style>
             <!-- Texts and symbols -->
-            <Style x:Key="PageTitle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+            <Style x:Key="PlainText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource PlainFont}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="DisplayText" TargetType="TextBlock" BasedOn="{StaticResource PlainText}">
+                <Setter Property="FontFamily" Value="{StaticResource LightFont}" />
+                <Setter Property="CharacterSpacing" Value="-40" />
+                <Setter Property="FontSize" Value="26" />
+            </Style>
+            <Style x:Key="PageTitle" TargetType="TextBlock" BasedOn="{StaticResource DisplayText}">
+                <Setter Property="FontSize" Value="42" />
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+            </Style>
+            <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource DisplayText}">
+                <Setter Property="CharacterSpacing" Value="-30" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+            </Style>
+            <Style x:Key="NameText" TargetType="TextBlock" BasedOn="{StaticResource DisplayText}">
                 <Setter Property="FontSize" Value="30" />
-                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="MaxWidth" Value="440" />
             </Style>
-            <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
-                <Setter Property="FontSize" Value="17" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="Margin" Value="4,0,0,0" />
+            <Style x:Key="CardName" TargetType="TextBlock" BasedOn="{StaticResource PlainText}">
+                <Setter Property="CharacterSpacing" Value="-25" />
+                <Setter Property="FontSize" Value="19" />
             </Style>
-            <Style x:Key="NameText" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
-                <Setter Property="FontSize" Value="18" />
+            <Style x:Key="RowTitle" TargetType="TextBlock" BasedOn="{StaticResource PlainText}">
+                <Setter Property="FontFamily" Value="{StaticResource MediumFont}" />
+                <Setter Property="FontSize" Value="16" />
             </Style>
-            <Style x:Key="SecondText" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+            <Style x:Key="SecondText" TargetType="TextBlock" BasedOn="{StaticResource PlainText}">
                 <Setter Property="Foreground" Value="{ThemeResource SecondBrush}" />
-                <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
-            <Style x:Key="SmallText" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
-                <Setter Property="Foreground" Value="{ThemeResource SecondBrush}" />
-                <Setter Property="TextWrapping" Value="Wrap" />
+            <Style x:Key="SmallText" TargetType="TextBlock" BasedOn="{StaticResource SecondText}">
+                <Setter Property="FontSize" Value="14" />
             </Style>
-            <Style x:Key="PrimaryText" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
-                <Setter Property="Foreground" Value="{ThemeResource OnBrandBrush}" />
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Center" />
+            <Style x:Key="AccentText" TargetType="TextBlock" BasedOn="{StaticResource RowTitle}">
+                <Setter Property="Foreground" Value="{ThemeResource AccentBrush}" />
             </Style>
             <Style x:Key="SoftIcon" TargetType="FontIcon">
                 <Setter Property="HorizontalAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Foreground" Value="{ThemeResource AccentBrush}" />
-                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontSize" Value="20" />
             </Style>
-            <Style x:Key="WarmIcon" TargetType="FontIcon">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Center" />
+            <Style x:Key="WarmIcon" TargetType="FontIcon" BasedOn="{StaticResource SoftIcon}">
                 <Setter Property="Foreground" Value="{ThemeResource OnWarmBrush}" />
-                <Setter Property="FontSize" Value="18" />
             </Style>
             <Style x:Key="SecondIcon" TargetType="FontIcon">
                 <Setter Property="Foreground" Value="{ThemeResource SecondBrush}" />
                 <Setter Property="FontSize" Value="12" />
             </Style>
             <Style x:Key="StarIcon" TargetType="FontIcon">
-                <Setter Property="Foreground" Value="{ThemeResource AmberBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource OnWarmBrush}" />
                 <Setter Property="FontSize" Value="15" />
             </Style>
             <!-- Buttons. Their own template, because the usual one turns grey under the pointer. -->
             <Style x:Key="FlatButton" TargetType="Button">
                 <Setter Property="Background" Value="Transparent" />
-                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+                <Setter Property="FontFamily" Value="{StaticResource PlainFont}" />
+                <Setter Property="FontSize" Value="15" />
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="CornerRadius" Value="6" />
                 <Setter Property="Padding" Value="12,8" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -217,21 +296,23 @@
             </Style>
             <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
                 <Setter Property="Padding" Value="0" />
-                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="CornerRadius" Value="0" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             </Style>
             <Style x:Key="KindButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
-                <Setter Property="Padding" Value="8,10" />
-                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Background" Value="{ThemeResource CanvasBrush}" />
+                <Setter Property="Padding" Value="8,16" />
+                <Setter Property="CornerRadius" Value="0" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
             </Style>
             <Style x:Key="CardButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
-                <Setter Property="Background" Value="{ThemeResource CardBrush}" />
-                <Setter Property="BorderBrush" Value="Transparent" />
-                <Setter Property="BorderThickness" Value="2" />
-                <Setter Property="CornerRadius" Value="20" />
-                <Setter Property="Padding" Value="6" />
+                <Setter Property="Background" Value="{ThemeResource CanvasBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -244,26 +325,34 @@
             </Style>
             <Style x:Key="ChosenCardButton" TargetType="Button" BasedOn="{StaticResource CardButton}">
                 <Setter Property="BorderBrush" Value="{ThemeResource AccentBrush}" />
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="Padding" Value="15" />
             </Style>
             <Style x:Key="TextButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
                 <Setter Property="Foreground" Value="{ThemeResource AccentBrush}" />
-                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontFamily" Value="{StaticResource MediumFont}" />
             </Style>
+            <!-- The amber one is what most people want next. -->
             <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
-                <Setter Property="Background" Value="{ThemeResource BrandBrush}" />
-                <Setter Property="Foreground" Value="{ThemeResource OnBrandBrush}" />
-                <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="CornerRadius" Value="20" />
+                <Setter Property="Background" Value="{ThemeResource PrimaryBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource OnPrimaryBrush}" />
+                <Setter Property="FontFamily" Value="{StaticResource StrongFont}" />
+                <Setter Property="FontSize" Value="16" />
                 <Setter Property="Padding" Value="20,0" />
+                <Setter Property="Height" Value="48" />
+            </Style>
+            <Style x:Key="SoftButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
+                <Setter Property="Foreground" Value="{ThemeResource AccentBrush}" />
+                <Setter Property="FontFamily" Value="{StaticResource MediumFont}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource OutlineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="18,0" />
                 <Setter Property="Height" Value="40" />
             </Style>
-            <Style x:Key="SoftButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-                <Setter Property="Background" Value="{ThemeResource SoftBrush}" />
-                <Setter Property="Foreground" Value="{ThemeResource AccentBrush}" />
-            </Style>
-            <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-                <Setter Property="Background" Value="{ThemeResource QuietBrush}" />
-                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
+                <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Height" Value="48" />
             </Style>
             <Style x:Key="Switch" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">
                 <Setter Property="MinWidth" Value="0" />

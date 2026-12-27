@@ -2,7 +2,7 @@ import SwiftUI
 
 extension View {
     /// Forms on the app's own background.
-    func onCanvas() -> some View { scrollContentBackground(.hidden).background(Theme.canvas, ignoresSafeAreaEdges: .all) }
+    func onCanvas() -> some View { scrollContentBackground(.hidden).font(TextType.body.font).background(Theme.canvas, ignoresSafeAreaEdges: .all) }
 
     /// Said outright, because a page that takes another one's place keeps its title's size.
     @ViewBuilder func largeTitle() -> some View {
@@ -19,6 +19,23 @@ extension View {
         #else
         self
         #endif
+    }
+}
+
+/// Settings between thin lines, on the app's own background.
+struct Choices<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        #if os(iOS)
+        List { rows }.listStyle(.grouped).onCanvas()
+        #else
+        Form { rows }.formStyle(.grouped).onCanvas()
+        #endif
+    }
+
+    private var rows: some View {
+        Group { content }.listRowBackground(Color.clear).listRowSeparatorTint(Theme.line).listSectionSeparatorTint(Theme.line)
     }
 }
 
@@ -55,14 +72,14 @@ struct SymbolLabel: View {
     var go = false
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 16) {
             Thumbnail(url: file, icon: icon, look: look)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).fontWeight(.medium).foregroundStyle(Color.primary).lineLimit(2)
-                if let detail { Text(detail).font(.subheadline).foregroundStyle(Color.secondary) }
+                Text(title).type(.row).foregroundStyle(Theme.text).lineLimit(2)
+                if let detail { Text(detail).type(.detail).foregroundStyle(Theme.second) }
             }
             Spacer(minLength: 0)
-            if go { Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary) }
+            if go { Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.outline) }
         }
         .multilineTextAlignment(.leading)
         .contentShape(Rectangle())
@@ -77,13 +94,13 @@ struct SettingLabel: View {
     var look = Look.soft
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 16) {
             #if os(iOS)
-            Chip(icon, look: look, size: 34)
+            Chip(icon, look: look)
             #endif
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(Color.primary)
-                if let detail { Text(detail).font(.footnote).foregroundStyle(Color.secondary) }
+                Text(title).foregroundStyle(Theme.text)
+                if let detail { Text(detail).type(.note).foregroundStyle(Theme.second) }
             }
         }
     }

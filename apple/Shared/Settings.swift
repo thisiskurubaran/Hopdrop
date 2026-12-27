@@ -9,15 +9,15 @@ struct SettingsView: View {
     @ObservedObject var model = Model.shared
 
     var body: some View {
-        Form {
+        Choices {
             if let status = model.status {
                 Section {
                     page(t("This device")) { DeviceSettings(status: $0) } label: {
-                        HStack(spacing: 14) {
-                            DeviceArt(icon: status.icon, size: 60)
+                        HStack(spacing: 20) {
+                            DeviceArt(icon: status.icon, size: 72)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(status.device).font(.title3.weight(.semibold))
-                                Text(status.model).font(.subheadline).foregroundStyle(.secondary)
+                                Text(status.device).type(.title).foregroundStyle(Theme.text)
+                                Text(status.model).type(.detail).foregroundStyle(Theme.second)
                             }
                         }
                         .padding(.vertical, 4)
@@ -28,7 +28,7 @@ struct SettingsView: View {
                         SettingLabel(title: t("Receiving"), icon: "arrow.down")
                     }
                     page(t("Appearance")) { _ in AppearanceSettings() } label: {
-                        SettingLabel(title: t("Appearance"), icon: "paintpalette.fill", look: .warm)
+                        SettingLabel(title: t("Appearance"), icon: "paintpalette", look: .warm)
                     }
                     page(t("Advanced")) { LocalOnlySetting(status: $0); AdvancedSettings() } label: {
                         SettingLabel(title: t("Advanced"), icon: "network")
@@ -38,13 +38,12 @@ struct SettingsView: View {
                     }
                 }
                 HelpRows()
-                Section(t("About")) {
-                    LabeledContent(t("Version"), value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-                }
+                Section {
+                    NavigationLink { AboutPage() } label: { SettingLabel(title: "Hopdrop", detail: About.version, icon: "info.circle") }
+                    OutsideRow(title: t("Report a problem"), icon: "exclamationmark.triangle", look: .warm, to: Bridge.site + "support/")
+                } header: { SectionTitle(t("About")) }
             }
         }
-        .formStyle(.grouped)
-        .onCanvas()
         .navigationTitle(t("Settings"))
     }
 
@@ -60,9 +59,7 @@ private struct SettingsPage<Content: View>: View {
     @ViewBuilder let content: (Status) -> Content
 
     var body: some View {
-        Form { if let status = model.status { content(status) } }
-            .formStyle(.grouped)
-            .onCanvas()
+        Choices { if let status = model.status { content(status) } }
             .navigationTitle(title).smallTitle()
     }
 }
@@ -71,14 +68,13 @@ private struct HelpRows: View {
     @State private var pages: [HelpPage] = []
 
     var body: some View {
-        Section(t("Help")) {
+        Section {
             ForEach(pages) { page in
                 NavigationLink {
                     HelpText(page: page).navigationTitle(page.title).navigationBarTitleDisplayMode(.inline)
                 } label: { Text(page.title) }
             }
-            SwiftUI.Link(destination: Bridge.privacyPolicy) { Label(t("Privacy policy"), systemImage: "arrow.up.right.square") }
-        }
+        } header: { SectionTitle(t("Help")) }
         .task(id: Words.shared.code) { pages = await Model.shared.load(Bridge.help) }
     }
 }
@@ -92,6 +88,7 @@ struct SettingsView: View {
             tab(t("Receiving"), "arrow.down.circle") { ReceivingSettings(status: $0) }
             tab(t("Devices"), "laptopcomputer.and.iphone") { PairedDevices(status: $0) }
             tab(t("Advanced"), "network") { LocalOnlySetting(status: $0); AdvancedSettings() }
+            AboutPage().tabItem { Label(t("About"), systemImage: "info.circle") }
         }
         .frame(width: 500, height: 470)
         // The window's own alert would open behind this one.
@@ -104,9 +101,7 @@ struct SettingsView: View {
     }
 
     private func tab(_ title: String, _ icon: String, @ViewBuilder content: @escaping (Status) -> some View) -> some View {
-        Form { if let status = model.status { content(status) } }
-            .formStyle(.grouped)
-            .onCanvas()
+        Choices { if let status = model.status { content(status) } }
             .tabItem { Label(title, systemImage: icon) }
     }
 }
@@ -192,6 +187,85 @@ struct HelpWindow: View {
 }
 #endif
 
+/// A title over some settings.
+private struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View { Text(text).type(.heading).foregroundStyle(Theme.text).textCase(nil).padding(.bottom, 2) }
+}
+
+/// Opens in the browser.
+private struct OutsideRow: View {
+    let title: String
+    var detail: String?
+    let icon: String
+    var look = Look.soft
+    let to: String
+
+    var body: some View {
+        SwiftUI.Link(destination: URL(string: to)!) {
+            HStack {
+                SettingLabel(title: title, detail: detail, icon: icon, look: look)
+                Spacer()
+                Image(systemName: "arrow.up.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.outline)
+            }
+            .contentShape(Rectangle())
+        }
+        #if os(macOS)
+        .buttonStyle(.plain)
+        #endif
+    }
+}
+
+private enum About {
+    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    static let id = Bundle.main.bundleIdentifier ?? ""
+}
+
+/// What Hopdrop is, which one this is, and where it comes from.
+private struct AboutPage: View {
+    @State private var copied = false
+
+    var body: some View {
+        Choices {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Space(height: 170)
+                    Text(verbatim: "Hopdrop").type(.large).foregroundStyle(Theme.text)
+                    Text(t("Sends files, folders, photos and text between your devices. Free, open source, and no account."))
+                        .type(.body).foregroundStyle(Theme.second)
+                }
+            }
+            Section {
+                SettingLabel(title: t("Version"), detail: About.version, icon: "info.circle")
+                Button { copy(About.id); copied = true } label: {
+                    HStack {
+                        SettingLabel(title: t("Package name"), detail: About.id, icon: "shippingbox", look: .warm)
+                        Spacer()
+                        Text(copied ? t("Copied") : t("Copy")).type(.label).foregroundStyle(Theme.accent)
+                    }
+                    .contentShape(Rectangle())
+                }
+                #if os(macOS)
+                .buttonStyle(.plain)
+                #endif
+            }
+            Section {
+                OutsideRow(title: t("Source code"), icon: "chevron.left.forwardslash.chevron.right", to: Bridge.source)
+                OutsideRow(title: t("Licenses"), icon: "doc.text", look: .warm, to: Bridge.site + "licenses/")
+                OutsideRow(title: t("Privacy policy"), icon: "lock", to: Bridge.site + "privacy/")
+                OutsideRow(title: t("Terms of use"), icon: "text.alignleft", look: .warm, to: Bridge.site + "terms/")
+                #if os(macOS)
+                OutsideRow(title: t("Report a problem"), icon: "exclamationmark.triangle", to: Bridge.site + "support/")
+                #endif
+            }
+        }
+        #if os(iOS)
+        .navigationTitle(t("About")).smallTitle()
+        #endif
+    }
+}
+
 struct HelpText: View {
     let page: HelpPage
 
@@ -200,8 +274,8 @@ struct HelpText: View {
             VStack(alignment: .leading, spacing: 24) {
                 ForEach(page.sections, id: \.self) { part in
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(part.title).font(.headline).accessibilityAddTraits(.isHeader)
-                        Text(part.text).foregroundStyle(.secondary)
+                        Text(part.title).type(.heading).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
+                        Text(part.text).type(.body).foregroundStyle(Theme.second)
                     }
                 }
             }
@@ -232,7 +306,7 @@ private struct EditRow: View {
             Button { edit() } label: {
                 LabeledContent {
                     Text(value).foregroundStyle(.tint)
-                } label: { Text(title).foregroundStyle(Color.primary) }
+                } label: { Text(title).foregroundStyle(Theme.text) }
             }
             #else
             LabeledContent(title) { Button(value) { edit() }.accessibilityLabel("\(title), \(value)") }
@@ -274,7 +348,7 @@ private struct DeviceSettings: View {
             if let number = status.address.split(separator: ".").last { LabeledContent(t("Number"), value: "#\(number)") }
         } footer: {
             Text(t("If another device can’t find this one, enter the address or just the number there."))
-                .foregroundStyle(Color.secondary)
+                .type(.note).foregroundStyle(Theme.second)
         }
     }
 }
@@ -296,30 +370,30 @@ private struct ReceivingSettings: View {
             if !status.hidden {
                 Toggle(isOn: Binding(get: { status.auto_accept }, set: { model.setAutoAccept($0) })) {
                     SettingLabel(title: t("Accept from known devices"),
-                                 detail: t("Paired devices and favorites can send without asking."), icon: "checkmark.shield.fill")
+                                 detail: t("Paired devices and favorites can send without asking."), icon: "checkmark.shield")
                 }
                 Toggle(isOn: Binding(get: { status.accept_all }, set: { model.set("accept_all", $0) })) {
                     SettingLabel(title: t("Accept from everyone"),
-                                 detail: t("Anyone on your network can send without asking."), icon: "person.2.fill")
+                                 detail: t("Anyone on your network can send without asking."), icon: "person.2")
                 }
                 Toggle(isOn: Binding(get: { status.pin != nil }, set: { model.set("pin", $0 ? "" : nil) })) {
-                    SettingLabel(title: t("Ask new devices for a PIN"), detail: t("Known devices don’t need it."), icon: "lock.fill")
+                    SettingLabel(title: t("Ask new devices for a PIN"), detail: t("Known devices don’t need it."), icon: "lock")
                 }
                 if let pin = status.pin {
                     EditRow(title: t("PIN"), value: pin, hint: t("4 to 32 characters. Leave it empty for a new one."), text: pin) { model.set("pin", $0) }
                 }
             }
         }
-        Section(t("Received files")) {
+        Section {
             #if os(macOS)
             LabeledContent {
                 Button("\(status.folderName)…") { pickingFolder = true }
-            } label: { SettingLabel(title: t("Save to"), icon: "folder.fill") }
+            } label: { SettingLabel(title: t("Save to"), icon: "folder") }
             #else
             Button { pickingFolder = true } label: {
                 LabeledContent {
                     Text(status.folderName).foregroundStyle(.tint)
-                } label: { SettingLabel(title: t("Save to"), icon: "folder.fill") }
+                } label: { SettingLabel(title: t("Save to"), icon: "folder") }
             }
             #endif
             if status.own_folder {
@@ -328,17 +402,17 @@ private struct ReceivingSettings: View {
             #if os(iOS)
             Toggle(isOn: $gallery) {
                 SettingLabel(title: t("Save to Photos"),
-                             detail: t("Pictures and videos go to Photos instead of the folder."), icon: "photo.fill")
+                             detail: t("Pictures and videos go to Photos instead of the folder."), icon: "photo")
             }
             #endif
             Toggle(isOn: Binding(get: { status.keep_history }, set: { model.setKeepHistory($0) })) {
-                SettingLabel(title: t("Keep a list of what you receive"), icon: "clock.fill")
+                SettingLabel(title: t("Keep a list of what you receive"), icon: "clock")
             }
             Toggle(isOn: $closes) {
                 SettingLabel(title: t("Close results by themselves"),
-                             detail: t("After a few seconds. Text stays until you close it."), icon: "checkmark.circle.fill")
+                             detail: t("After a few seconds. Text stays until you close it."), icon: "checkmark.circle")
             }
-        }
+        } header: { SectionTitle(t("Received files")) }
         .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url): model.setFolder(url)
@@ -349,7 +423,7 @@ private struct ReceivingSettings: View {
 }
 
 private struct AppearanceSettings: View {
-    @AppStorage(Appearance.themeKey) private var theme = "system"
+    @AppStorage(Appearance.themeKey) private var theme = Appearance.standard
     @AppStorage(Appearance.animationsKey) private var animations = true
 
     var body: some View {
@@ -378,7 +452,7 @@ private struct LocalOnlySetting: View {
             }
         } footer: {
             Text(t("Hopdrop contacts no outside server, so devices on other networks can’t be reached. Changing this stops a running transfer."))
-                .foregroundStyle(Color.secondary)
+                .type(.note).foregroundStyle(Theme.second)
         }
     }
 }
@@ -401,7 +475,7 @@ private struct AdvancedSettings: View {
                 }
             } footer: {
                 Text(t("For direct connections and web links. Useful behind a firewall. Changing this stops a running transfer."))
-                    .foregroundStyle(Color.secondary)
+                    .type(.note).foregroundStyle(Theme.second)
             }
             Section {
                 Picker(t("Network"), selection: Binding(get: { status.network ?? "" }, set: { model.set("network", $0) })) {
@@ -416,13 +490,13 @@ private struct AdvancedSettings: View {
                 }
             } footer: {
                 Text(t("Where web links open and Hopdrop searches, and how long each device may take to answer."))
-                    .foregroundStyle(Color.secondary)
+                    .type(.note).foregroundStyle(Theme.second)
             }
             .task { networks = await model.load(Bridge.networks) }
             Section {
                 Button(t("Restart the Connection")) { model.restart() }
             } footer: {
-                Text(t("Can help when devices don’t find each other. Stops a running transfer.")).foregroundStyle(Color.secondary)
+                Text(t("Can help when devices don’t find each other. Stops a running transfer.")).type(.note).foregroundStyle(Theme.second)
             }
         }
     }

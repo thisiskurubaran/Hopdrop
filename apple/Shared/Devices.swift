@@ -85,9 +85,9 @@ struct LinkSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Choices {
                 Section {
-                    Toggle(isOn: $pin) { SettingLabel(title: t("Require a PIN"), icon: "lock.fill") }
+                    Toggle(isOn: $pin) { SettingLabel(title: t("Require a PIN"), icon: "lock") }
                     if pin {
                         TextField(t("PIN"), text: $ownPin, prompt: Text(t("Chosen for you")))
                             .autocorrectionDisabled()
@@ -96,26 +96,24 @@ struct LinkSheet: View {
                             #endif
                             .accessibilityLabel(t("Your own PIN"))
                     }
-                    Toggle(isOn: $ask) { SettingLabel(title: t("Ask me about each visitor"), icon: "person.fill.questionmark") }
+                    Toggle(isOn: $ask) { SettingLabel(title: t("Ask me about each visitor"), icon: "person.badge.shield.checkmark") }
                 } header: {
                     Text(receiving
                         ? t("Anyone with the link can send files and text to this device from a browser, without the app.")
                         : t("Anyone with the link can download this in a browser, without the app."))
-                        .font(.subheadline).foregroundStyle(Color.secondary).textCase(nil)
+                        .type(.detail).foregroundStyle(Theme.second).textCase(nil)
                 } footer: {
-                    if tooShort { Text(t("A PIN needs 4 to 32 characters.")).foregroundStyle(Color.secondary) }
+                    if tooShort { Text(t("A PIN needs 4 to 32 characters.")).foregroundStyle(Theme.second) }
                 }
                 Section {
-                    Toggle(isOn: $secure) { SettingLabel(title: t("Encrypt"), icon: "checkmark.shield.fill") }
+                    Toggle(isOn: $secure) { SettingLabel(title: t("Encrypt"), icon: "checkmark.shield") }
                 } footer: {
                     Text(secure
                         ? t("Browsers show a warning first, because they don’t know this device’s certificate. The link works on this network only.")
                         : t("Without encryption, others on the network could read along. The link works on this network only."))
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(Theme.second)
                 }
             }
-            .formStyle(.grouped)
-            .onCanvas()
             .navigationTitle(receiving ? t("Receive Through a Link") : t("Share a Web Link"))
             .smallTitle()
             .toolbar {

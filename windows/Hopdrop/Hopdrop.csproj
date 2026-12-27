@@ -24,6 +24,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\Hopdrop.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Fonts\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- Renamed, because Windows would confuse it with our own Hopdrop.dll. -->
     <Content Include="..\..\target\release\hopdrop.dll" Link="hopdrop_native.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -18,7 +18,7 @@ public sealed partial class MainWindow
     {
         var on = !now.Hidden;
         Halo.On = on;
-        Light.Background = Draw.Color(Root, on ? "Good" : "Off");
+        Light.Background = Draw.Color(Root, on ? "Amber" : "Off");
         VisibleText.Text = on ? "Visible to nearby devices" : "Receiving is off";
         Match(Receiving, on);
         Match(ReceivingToo, on);
@@ -60,13 +60,13 @@ public sealed partial class MainWindow
     {
         NoHistory.Visibility = Ui.Show(received.Count == 0);
         ClearHistory.Visibility = Ui.Show(received.Count > 0);
-        HistoryList.Fill(received.Select(entry =>
+        HistoryList.Fill(received.Select((entry, place) =>
         {
             var size = entry.Size > 0 ? " · " + Human(entry.Size) : "";
             var words = entry.Heading.Length > 200 ? entry.Heading[..200] + "…" : entry.Heading;
             var line = new Line
             {
-                Title = words, Glyph = entry.Glyph, End = Ui.More,
+                Title = words, Glyph = entry.Glyph, Warm = place % 2 == 1, End = Ui.More,
                 Detail = $"{entry.Peer} · {DateTimeOffset.FromUnixTimeSeconds(entry.Time).LocalDateTime:g}{size}",
             };
             return (UIElement)Ui.Row(line, row => ShowMenu(entry, row));
@@ -145,7 +145,7 @@ public sealed partial class MainWindow
         {
             content.Children.Add(new TextBlock
             {
-                Text = summary.Title, Style = Ui.Style("BodyStrongTextBlockStyle"), TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
+                Text = summary.Title, Style = Ui.Style("RowTitle"), TextAlignment = TextAlignment.Center,
             });
             content.Children.Add(new TextBlock
             {
@@ -199,7 +199,7 @@ public sealed partial class MainWindow
             row.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
             var wanted = new CheckBox { IsChecked = true, MinWidth = 0 };
             var name = new TextBox { Text = file.Name };
-            var size = new TextBlock { Text = Human(file.Size), VerticalAlignment = VerticalAlignment.Center };
+            var size = new TextBlock { Text = Human(file.Size), Style = Ui.Style("SmallText"), VerticalAlignment = VerticalAlignment.Center };
             AutomationProperties.SetName(wanted, $"Receive {file.Path}");
             AutomationProperties.SetName(name, $"New name for {file.Path}");
             ToolTipService.SetToolTip(name, file.Path);

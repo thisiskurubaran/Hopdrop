@@ -60,21 +60,20 @@ struct HistoryList: View {
                 }
             }
             if model.history.isEmpty {
-                Text(t("What you receive is listed here.")).foregroundStyle(.secondary).card()
+                Text(t("What you receive is listed here.")).type(.body).foregroundStyle(Theme.second)
             }
             if !model.history.isEmpty {
                 LazyVStack(spacing: 0) {
                     ForEach(model.history) { entry in
                         VStack(spacing: 0) {
-                            if entry.id != model.history.first?.id { Line().padding(.leading, 16) }
-                            row(entry).padding(.horizontal, 16).padding(.vertical, 12)
+                            Line()
+                            row(entry).padding(.vertical, 14)
+                            if entry.id == model.history.last?.id { Line() }
                         }
                         .swipedAway { model.removeFromHistory(entry) }
                     }
                 }
                 .swipeable()
-                .surface()
-                .clipShape(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
             }
         }
         .alert(explained?.title ?? "", isPresented: Binding(
@@ -110,7 +109,7 @@ struct HistoryList: View {
             }
         } label: {
             SymbolLabel(title: entry.text ?? entry.title, detail: details(entry, places),
-                        icon: entry.text != nil ? "text.alignleft" : places.inPhotos ? "photo.fill" : "document.fill",
+                        icon: entry.text != nil ? "text.alignleft" : places.inPhotos ? "photo" : "document",
                         file: places.files.first)
         }
         .menuIndicator(.hidden)

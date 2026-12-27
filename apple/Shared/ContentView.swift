@@ -51,7 +51,7 @@ struct ContentView: View {
         } isTargeted: { dropping = $0 && !model.busy }
         .overlay {
             if dropping {
-                RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.accent, lineWidth: 4).padding(8)
+                RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.amber, lineWidth: 2).padding(8)
                     .allowsHitTesting(false)
             }
         }
@@ -181,9 +181,13 @@ struct ContentView: View {
                     .navigationTitle(status.progress.sending ? t("Sending") : t("Receiving")).smallTitle()
             } else {
                 page(status).largeTitle()
+                    #if os(macOS)
+                    // The page has a large one.
+                    .toolbar(removing: .title)
+                    #endif
             }
         } else {
-            HopLoader().frame(width: 72).frame(maxWidth: .infinity, maxHeight: .infinity)
+            DotArch(pitch: 3).frame(width: 96).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 

@@ -13,13 +13,18 @@ struct SendView: View {
     @AppStorage(Appearance.animationsKey) private var animations = true
 
     private var outbox: Outbox? { model.outbox }
+    private var alone: Bool { status.favorites.isEmpty && status.others.isEmpty }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                PageTitle(outbox == nil ? t("Send") : t("Send To"))
                 if let outbox { chosen(outbox) } else {
                     if let result = model.result, result.sending { ResultCard(progress: result) }
-                    kinds
+                    VStack(spacing: 12) {
+                        Space(height: alone ? 180 : 116, searching: alone).bleed()
+                        kinds
+                    }
                 }
                 devices
                 if outbox != nil && several == nil { others }
@@ -64,31 +69,33 @@ struct SendView: View {
         }
     }
 
-    /// What to send, all in one row.
+    /// What to send, in one frame with thin lines between.
     private var kinds: some View {
-        VStack(spacing: 14) {
-            HStack(alignment: .top, spacing: 4) {
+        VStack(spacing: 10) {
+            HStack(spacing: 0) {
                 ForEach(Array(Kind.allCases.enumerated()), id: \.element) { index, kind in
+                    if index > 0 { Rectangle().fill(Theme.line).frame(width: 1) }
                     Button { pick(kind, nil) } label: {
-                        VStack(spacing: 8) {
+                        VStack(spacing: 6) {
                             let busy = kind.rawValue == "photos" && loadingPhotos
-                            Chip(kind.icon, look: index % 2 == 0 ? .soft : .warm, size: 58)
-                                .opacity(busy ? 0.4 : 1).overlay { if busy { ProgressView() } }
-                            Text(kind.title).font(.subheadline.weight(.medium)).foregroundStyle(Color.primary)
+                            DotIcon(kind: kind, warm: index % 2 == 1)
+                                .opacity(busy ? 0.3 : 1).overlay { if busy { ProgressView() } }
+                            Text(kind.title).type(.label).foregroundStyle(Theme.text)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                         }
+                        .padding(.vertical, 14).padding(.horizontal, 4)
                         .frame(maxWidth: .infinity).contentShape(Rectangle())
                     }
                     .buttonStyle(Press())
                     .accessibilityLabel(kind.title)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .surface()
             #if os(macOS)
-            Text(t("Drop files or folders here")).font(.callout).foregroundStyle(.secondary)
+            Text(t("Drop files or folders here")).type(.detail).foregroundStyle(Theme.second)
             #endif
         }
-        .padding(.vertical, 2)
-        .card()
     }
 
     @ViewBuilder
@@ -96,7 +103,7 @@ struct SendView: View {
         let near = status.favorites.map { ($0, true) } + status.others.map { ($0, false) }
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Heading(near.isEmpty ? t("Looking for devices") : t("Nearby"))
+                Heading(!near.isEmpty ? t("Nearby") : status.address.isEmpty ? t("Not connected") : t("Looking for devices"))
                 if status.scanning { ProgressView().controlSize(.small) }
             }
             if near.isEmpty { searching }
@@ -136,15 +143,15 @@ struct SendView: View {
     private var addressCard: some View {
         Button { asking = true } label: {
             VStack(spacing: 10) {
-                Image(systemName: "plus").font(.title2.weight(.medium))
-                Text(t("Enter an Address…")).font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+                Image(systemName: "plus").font(.title2)
+                Text(t("Enter an Address…")).type(.label).multilineTextAlignment(.center)
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.second)
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: DeviceCard.height)
+            .frame(maxWidth: .infinity, minHeight: DeviceCard.height, maxHeight: .infinity)
             .overlay {
-                RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
-                    .strokeBorder(.tertiary, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+                RoundedRectangle(cornerRadius: Theme.corner)
+                    .strokeBorder(Theme.line, style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
             }
             .contentShape(Rectangle())
         }
@@ -152,61 +159,56 @@ struct SendView: View {
     }
 
     private var searching: some View {
-        Hero { Beacon(searching: true) } words: {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 3) {
-                    OwnName(status: status)
-                    Text(t("Open Hopdrop on the other device.")).font(.subheadline).foregroundStyle(.secondary)
-                }
-                Button(t("Enter an Address…")) { asking = true }.buttonStyle(Pill(look: .soft, small: true))
+        VStack(alignment: .leading, spacing: 16) {
+            if outbox != nil { Space(height: 200, searching: true).bleed() }
+            VStack(alignment: .leading, spacing: 3) {
+                OwnName(status: status)
+                Text(status.address.isEmpty ? t("Connect to Wi-Fi to find devices nearby.") : t("Open Hopdrop on the other device."))
+                    .type(.body).foregroundStyle(Theme.second)
             }
+            Button(t("Enter an Address…")) { asking = true }.buttonStyle(Pill(look: .soft, small: true))
         }
     }
 
     private func chosen(_ outbox: Outbox) -> some View {
-        VStack(spacing: 12) {
+        Rows {
             ForEach(outbox.items.prefix(4)) { item in
                 HStack {
                     SymbolLabel(title: item.name, detail: item.size.map(human) ?? (item.url == nil ? t("Text") : t("Folder")), icon: item.icon, file: item.url)
-                    Button { model.remove(item) } label: { Label(t("Remove {0}", item.name), systemImage: "xmark.circle.fill") }
+                    Button { model.remove(item) } label: { Label(t("Remove {0}", item.name), systemImage: "xmark") }
                         .labelStyle(.iconOnly).buttonStyle(.borderless).font(.title3)
-                        .symbolRenderingMode(.hierarchical).foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.second)
                 }
             }
-            Divider()
             HStack {
                 Menu {
                     ForEach(Kind.allCases) { kind in
                         Button { pick(kind, nil) } label: { Label(kind.title, systemImage: kind.icon) }
                     }
-                } label: { Label(t("Add More"), systemImage: "plus").font(.subheadline.weight(.semibold)) }
+                } label: { Label(t("Add More"), systemImage: "plus").type(.row) }
                 #if os(macOS)
                 .menuStyle(.borderlessButton).fixedSize()
                 #endif
                 Spacer()
                 if outbox.items.count > 1 {
                     Text(t("{0} items", outbox.items.count) + (outbox.size > 0 ? " · " + human(outbox.size) : ""))
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .type(.detail).foregroundStyle(Theme.second)
                 }
             }
         }
-        .card()
     }
 
     private var others: some View {
         VStack(alignment: .leading, spacing: 14) {
             Heading(t("Someone else"))
-            VStack(spacing: 12) {
+            Rows {
                 Button { model.deliver(to: "code") } label: {
                     SymbolLabel(title: t("Show a Code"), detail: t("Scan it with Hopdrop on any network"), icon: "qrcode", go: true)
                 }
-                Line()
                 Button { sharing = true } label: {
                     SymbolLabel(title: t("Share a Web Link…"), detail: t("Opens in a browser, without the app"), icon: "globe", look: .warm, go: true)
                 }
             }
-            .buttonStyle(Press())
-            .card()
         }
     }
 }
@@ -217,40 +219,47 @@ struct DeviceCard: View {
     var favorite = false
     /// Whether it is chosen, while choosing several.
     var chosen: Bool?
-    static let height = 214.0
+    #if os(iOS)
+    static let height = 176.0
+    #else
+    static let height = 160.0
+    #endif
 
     var body: some View {
-        VStack(spacing: 0) {
-            DeviceArt(icon: device.icon, size: 68)
-                .frame(maxWidth: .infinity).frame(height: 96)
-                .background(Theme.soft.opacity(0.6), in: RoundedRectangle(cornerRadius: Theme.corner - 8, style: .continuous))
-                .overlay(alignment: .topTrailing) {
-                    if favorite { Image(systemName: "star.fill").font(.footnote).foregroundStyle(Theme.amber).padding(10) }
-                }
-            Text(device.name).font(.headline).foregroundStyle(Color.primary)
-                .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.center).padding(.top, 12)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                DeviceArt(icon: device.icon, size: 70)
+                Spacer(minLength: 0)
+                if favorite { Image(systemName: "star.fill").font(.footnote).foregroundStyle(Theme.warm) }
+            }
+            .padding(.bottom, 12)
+            Text(device.name).type(.row).foregroundStyle(Theme.text)
+                .lineLimit(2).multilineTextAlignment(.leading)
             // Not twice the same, such as "iPhone 16" for a device with that name.
             if !device.model.isEmpty && !device.name.localizedCaseInsensitiveContains(device.model) {
-                Text(device.model).font(.caption).foregroundStyle(Color.secondary).lineLimit(1).padding(.top, 1)
+                Text(device.model).type(.detail).foregroundStyle(Theme.second).lineLimit(1).padding(.top, 1)
             }
-            Spacer(minLength: 12)
+            Spacer(minLength: 10)
             Group {
                 if let chosen {
-                    Image(systemName: chosen ? "checkmark.circle.fill" : "circle").font(.title2)
-                        .foregroundStyle(chosen ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.tertiary))
+                    Image(systemName: chosen ? "checkmark.square.fill" : "square").font(.title3)
+                        .foregroundStyle(chosen ? Theme.accent : Theme.outline)
                         .contentTransition(.symbolEffect(.replace))
                 } else {
-                    Text(t("Send")).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.onBrand)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.brand, in: Capsule())
+                    HStack(spacing: 6) {
+                        Text(t("Send")).type(.label)
+                        Image(systemName: "arrow.up.forward").font(.footnote.weight(.semibold))
+                    }
+                    .foregroundStyle(Theme.accent)
                 }
             }
-            .frame(height: 36)
+            .frame(minHeight: 24)
         }
-        .padding(8).padding(.bottom, 4)
-        .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: .infinity)
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: .infinity, alignment: .topLeading)
         .surface()
         .overlay {
-            if chosen == true { RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).strokeBorder(Theme.accent, lineWidth: 2) }
+            if chosen == true { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.accent, lineWidth: 2) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(device.name)

@@ -14,7 +14,7 @@ struct Thumbnail: View {
             if let image {
                 Image(decorative: image, scale: scale).resizable().scaledToFill()
                     .frame(width: Chip.row, height: Chip.row)
-                    .clipShape(RoundedRectangle(cornerRadius: Chip.row * 0.3, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
             } else { Chip(icon, look: look) }
         }
         .accessibilityHidden(true)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What follows from the user's main color, which is the logo's blue at first.
-/// Everything else has the system's colors. See `Shades`.
+/// Everything else is the same as on Android and the website. See `Shades`.
 enum Theme {
     private static var shades: Shades { Palette.shared.shades }
     static var brand: Color { Color(paint: shades.brand) }
@@ -11,9 +11,22 @@ enum Theme {
     static let amber = Color(paint: Shades.amber)
     static var soft: Color { Color(paint: shades.soft) }
     /// Behind everything, and what lies on it.
-    static let canvas = Color(paint: (Paint(0xF4F5F8), Paint(0x0C0D11)))
-    static let card = Color(paint: (Paint(0xFFFFFF), Paint(0x191B22)))
-    static let corner = 24.0
+    static let canvas = Color(paint: (Paint(0xF4F6FD), Shades.night))
+    static let card = Color(paint: (Paint(0xFFFFFF), Paint(0x10142A)))
+    static let text = Color(paint: (Shades.ink, Paint(0xF2F4FF)))
+    static let second = Color(paint: (Paint(0x56608A), Paint(0x97A2CF)))
+    /// Around and between things.
+    static let line = Color(paint: (Paint(0xCBD2EA), Paint(0x262E55)))
+    static let outline = Color(paint: (Paint(0x7480AB), Paint(0x6D78A8)))
+    /// What is switched off, or cannot be reached.
+    static let off = Color(paint: (Paint(0xA9B1CE), Paint(0x4A5480)))
+    /// Points on the floor, close and far away.
+    static let near = Color(paint: (Paint(0xA3AEDB), Paint(0x38458A)))
+    static let dim = Color(paint: (Paint(0xCDD4EC), Paint(0x222B57)))
+    /// Every second symbol. Points may be brighter than text.
+    static let warm = Color(paint: (Paint(0x8A5A00), Shades.amber))
+    static let warmDots = Color(paint: (Paint(0xD08A00), Shades.amber))
+    static let corner = 8.0
 }
 
 /// How the user wants the app to look.
@@ -21,11 +34,13 @@ enum Theme {
 enum Appearance {
     static let themeKey = "theme"
     static let animationsKey = "animations"
+    static let standard = "dark"
 
     /// "light", "dark", or anything else for the system's.
     static func apply() {
-        let theme = UserDefaults.standard.string(forKey: themeKey)
+        let theme = UserDefaults.standard.string(forKey: themeKey) ?? standard
         #if os(iOS)
+        TitleFonts.apply()
         let style: UIUserInterfaceStyle = theme == "light" ? .light : theme == "dark" ? .dark : .unspecified
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
             scene.windows.forEach { $0.overrideUserInterfaceStyle = style }
@@ -52,38 +67,6 @@ extension Color {
         #else
         self.init(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light })
         #endif
-    }
-}
-
-/// The logo's dot, hopping along the logo's arch, while something is awaited.
-struct HopLoader: View {
-    var arch = Theme.accent
-    var dot = Theme.amber
-    /// Of the line, as a part of the width.
-    var weight = 0.1
-    @Environment(\.accessibilityReduceMotion) private var reduced
-    @AppStorage(Appearance.animationsKey) private var animations = true
-    private var still: Bool { reduced || !animations }
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { time in
-            Canvas { context, size in
-                let line = size.width * weight
-                let ball = max(line, size.width * 0.055)
-                let radius = (size.width - ball * 2) / 2
-                let center = CGPoint(x: size.width / 2, y: size.height - ball)
-                var path = Path()
-                path.addArc(center: center, radius: radius, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
-                context.stroke(path, with: .color(arch), style: StrokeStyle(lineWidth: line, lineCap: .round))
-                // There and back, slowing down at both ends.
-                let turn = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.4) / 2.4
-                let angle = still ? -Double.pi / 4 : -.pi * (1 + cos(turn * 2 * .pi)) / 2
-                let place = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
-                context.fill(Path(ellipseIn: CGRect(x: place.x - ball, y: place.y - ball, width: ball * 2, height: ball * 2)), with: .color(dot))
-            }
-        }
-        .aspectRatio(5 / 3, contentMode: .fit)
-        .accessibilityHidden(true)
     }
 }
 
