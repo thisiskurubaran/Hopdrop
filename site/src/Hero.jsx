@@ -117,7 +117,7 @@ export default function Hero() {
           </p>
           <div className="hero-act">
             <a className="button" href={REPO}>Get the source</a>
-            <span className="small">Version 0.1. Not in any app store yet.</span>
+            <span className="small">Coming soon to Google Play and the App Store.</span>
           </div>
         </div>
       </div>

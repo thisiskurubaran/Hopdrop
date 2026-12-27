@@ -80,7 +80,8 @@ img, svg { display: block; }
 .hero-side > p { max-width: 33em; }
 .hero-act { display: flex; align-items: center; flex-direction: row-reverse; gap: 12px 22px; }
 .hero-act .button { flex: none; }
-.small { font-size: 16px; }
+.small { font-size: 16px; text-wrap: balance; }
+@media (min-width: 900px) and (max-width: 1280px) { .hero-act { flex: none; flex-direction: column; align-items: flex-start; } }
 
 .rings i { position: absolute; left: 50%; bottom: 0; width: var(--ring); aspect-ratio: 1; margin-left: calc(var(--ring) / -2); margin-bottom: calc(var(--ring) / -2); border-radius: 50%; background: var(--ring-color); }
 .rings i:nth-child(1) { --ring: var(--ring-3); --ring-color: var(--ring-color-3); }
