@@ -4,7 +4,7 @@ import { noise, space, whileSeen } from "./space.js";
 import { REPO } from "./parts.js";
 
 /** The logo as points: 1 for the "h", 3 for the dot. Measured in the logo's own units. */
-function logo(x, y) {
+export function logo(x, y) {
   if (Math.hypot(x - 662, y - 762) < 80) return 3;
   const stem = Math.hypot(x - 342, y - Math.min(784, Math.max(240, y))) < 57;
   const bow = y <= 560 ? Math.abs(Math.hypot(x - 502, y - 560) - 160) < 57 : Math.hypot(x - 662, y - 560) < 57;

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download Hopdrop</title>
+    <meta name="description" content="Get Hopdrop for Android, iPhone, iPad, Mac, Windows and the command line. Free and open source." />
+    <link rel="canonical" href="https://thisiskurubaran.github.io/Hopdrop/downloads/" />
+    <!--head-->
+  </head>
+  <body>
+    <!--header-->
+    <main id="main" class="get">
+      <div class="paper-head">
+        <h1>Downloads</h1>
+        <p>Version 0.1 is planned for Google Play and the App Store from <!--store-day-->. Until then, and for the other systems, you can build it from the source.</p>
+      </div>
+      <ul class="get-list">
+        <li id="android">
+          <div>
+            <h2>Android</h2>
+            <p>Android 7 or later</p>
+          </div>
+          <div>
+            <!--store:Google Play-->
+            <p>Planned from <!--store-day-->.</p>
+            <details>
+              <summary>Build it yourself</summary>
+              <pre tabindex="0">git clone -b v0.1 https://github.com/thisiskurubaran/Hopdrop.git
+cd Hopdrop
+rustup target add aarch64-linux-android armv7-linux-androideabi
+./build-android.sh
+cd android
+./gradlew installDebug</pre>
+              <p>Needs Rust and Android Studio with SDK platform 36 and the NDK. Connect a phone with USB debugging on.</p>
+            </details>
+          </div>
+        </li>
+        <li id="iphone">
+          <div>
+            <h2>iPhone and iPad</h2>
+            <p>iOS or iPadOS 18 or later</p>
+          </div>
+          <div>
+            <!--store:App Store-->
+            <p>Planned from <!--store-day-->.</p>
+            <details>
+              <summary>Build it yourself</summary>
+              <pre tabindex="0">git clone -b v0.1 https://github.com/thisiskurubaran/Hopdrop.git
+cd Hopdrop
+brew install xcodegen
+rustup target add aarch64-apple-ios
+./build-apple.sh phone</pre>
+              <p>Needs a Mac with Rust and Xcode. Then open <code>apple/Hopdrop.xcodeproj</code>, choose your device and press Run. You need your own Apple developer team for signing.</p>
+            </details>
+          </div>
+        </li>
+        <li id="mac">
+          <div>
+            <h2>Mac</h2>
+            <p>Apple silicon, macOS 15 or later</p>
+          </div>
+          <div>
+            <p class="state">No ready-made download yet</p>
+            <p>The Mac app works, but you build it yourself for now.</p>
+            <details>
+              <summary>Build it yourself</summary>
+              <pre tabindex="0">git clone -b v0.1 https://github.com/thisiskurubaran/Hopdrop.git
+cd Hopdrop
+brew install xcodegen
+./build-apple.sh</pre>
+              <p>Needs Rust and Xcode. The finished app is in the folder <code>apps</code>.</p>
+            </details>
+          </div>
+        </li>
+        <li id="windows">
+          <div>
+            <h2>Windows</h2>
+            <p>64-bit</p>
+          </div>
+          <div>
+            <p class="state">In development</p>
+            <p>It compiles, but nobody has run it yet. Expect to fix things.</p>
+            <details>
+              <summary>Build it yourself</summary>
+              <pre tabindex="0">git clone -b v0.1 https://github.com/thisiskurubaran/Hopdrop.git
+cd Hopdrop
+cargo build --release -p hopdrop-bridge
+dotnet publish windows/Hopdrop -c Release -p:Platform=x64 -o out</pre>
+              <p>Needs Rust and the .NET 10 SDK.</p>
+            </details>
+          </div>
+        </li>
+        <li id="command-line">
+          <div>
+            <h2>Command line</h2>
+            <p>Mac, Linux, Windows</p>
+          </div>
+          <div>
+            <p class="state">No ready-made download yet</p>
+            <p>For terminals and computers without a screen. It works on the Mac, and passes the automatic tests on Linux and Windows.</p>
+            <details>
+              <summary>Build it yourself</summary>
+              <pre tabindex="0">git clone -b v0.1 https://github.com/thisiskurubaran/Hopdrop.git
+cd Hopdrop
+cargo build --release -p hopdrop</pre>
+              <p>Needs Rust. The program is <code>target/release/hopdrop</code>.</p>
+            </details>
+          </div>
+        </li>
+        <li id="source">
+          <div>
+            <h2>Source code</h2>
+            <p>Version 0.1, MIT license</p>
+          </div>
+          <div>
+            <a class="button" href="https://github.com/thisiskurubaran/Hopdrop/archive/refs/heads/v0.1.zip">Download the source (ZIP)</a>
+            <p><a href="https://github.com/thisiskurubaran/Hopdrop/tree/v0.1">Open it on GitHub</a></p>
+          </div>
+        </li>
+      </ul>
+    </main>
+    <!--footer-->
+  </body>
+</html>
