@@ -7,7 +7,7 @@ const SIZE = 3.5;
 const CENTER = [360, 330];
 const RADIUS = 250;
 const spot = (p) => [CENTER[0] - RADIUS * Math.cos(Math.PI * p), CENTER[1] - RADIUS * Math.sin(Math.PI * p)];
-const ARCH = `M${CENTER[0] - RADIUS} ${CENTER[1]}a${RADIUS} ${RADIUS} 0 0 1 ${2 * RADIUS} 0`;
+const LIGHTS = Array.from({ length: 61 }, (_, i) => spot(i / 60).map((n) => +n.toFixed(2)));
 const gigabytes = (p) => `${(SIZE * p).toFixed(2)} GB`;
 
 export default function Resume() {
@@ -19,7 +19,8 @@ export default function Resume() {
 
   useEffect(() => {
     const find = (name) => root.current.querySelector(name);
-    const [line, dot, percent, amount] = [".done-line", ".arch-dot", ".percent", ".amount"].map(find);
+    const lights = root.current.querySelectorAll(".light");
+    const [dot, percent, amount] = [".arch-dot", ".percent", ".amount"].map(find);
     const progress = { p: 0 };
     const tween = gsap.to(progress, {
       p: 1,
@@ -28,7 +29,7 @@ export default function Resume() {
       paused: true,
       onUpdate: () => {
         const [cx, cy] = spot(progress.p);
-        line.setAttribute("stroke-dashoffset", 1 - progress.p);
+        lights.forEach((light, i) => light.classList.toggle("on", i / 60 <= progress.p));
         dot.setAttribute("cx", cx);
         dot.setAttribute("cy", cy);
         percent.textContent = `${Math.floor(progress.p * 100)}%`;
@@ -97,9 +98,8 @@ export default function Resume() {
       </div>
       <div className="demo" aria-hidden="true">
         <svg viewBox="0 0 720 350" className="arch">
-          <path className="way" d={ARCH} />
-          <path className="done-line" d={ARCH} pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
-          <circle className="arch-dot" cx={spot(0)[0]} cy={spot(0)[1]} r="25" />
+          {LIGHTS.map(([x, y]) => <circle className="light" key={x} cx={x} cy={y} r="4" />)}
+          <circle className="arch-dot" cx={spot(0)[0]} cy={spot(0)[1]} r="13" />
         </svg>
         <div className="demo-count">
           <span className="percent">0%</span>

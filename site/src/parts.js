@@ -8,7 +8,8 @@ const header = (base) => `<a class="skip" href="#main">Skip to content</a>
   <a class="home" href="${base}">${logo}<span>Hopdrop</span></a>
   <nav aria-label="Main">
     <a class="wide" href="${base}#how">How it works</a>
-    <a href="${base}privacy/">Privacy</a>
+    <a href="${base}#compare">Compare</a>
+    <a class="wide" href="${base}privacy/">Privacy</a>
     <a href="${base}support/">Help</a>
     <a href="${REPO}">GitHub</a>
   </nav>
@@ -30,13 +31,12 @@ const footer = (base) => `<footer class="foot">
     </ul>
   </nav>
   <p>Made by Hopdrop contributors. MIT license.<br>This site sets no cookies and has no analytics.</p>
-  <div class="foot-word" aria-hidden="true">Hopdrop<i></i></div>
 </footer>`;
 
 const font = (name) =>
   `<link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2" />`;
 
-const head = `<meta name="theme-color" content="#2746E8" />
+const head = `<meta name="theme-color" content="#08090F" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-512.png" />
     ${font("gabarito")}

@@ -1,8 +1,10 @@
 import Hero from "./Hero.jsx";
-import { Belt, Pledge } from "./Loud.jsx";
+import Compare from "./Compare.jsx";
+import { Pledge } from "./Loud.jsx";
 import How from "./How.jsx";
 import Resume from "./Resume.jsx";
-import { Privacy, Source, Things, Where } from "./Rest.jsx";
+import Source from "./Source.jsx";
+import { Privacy, Things, Where } from "./Rest.jsx";
 
 export default function App() {
   return (
@@ -11,8 +13,8 @@ export default function App() {
       <Pledge />
       <How />
       <Resume />
-      <Belt />
       <Things />
+      <Compare />
       <Privacy />
       <Where />
       <Source />
