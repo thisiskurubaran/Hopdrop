@@ -87,7 +87,10 @@ data class Received(
     /** Addresses to open the files by. */
     val saved: List<String>, val text: String?,
     val files: Long = 1,
-)
+) {
+    /** The only file, if it can be opened. */
+    val file get() = saved.singleOrNull { it.startsWith("content:") }
+}
 
 data class Progress(
     val state: String, val sending: Boolean, val peer: String, val title: String,

@@ -382,6 +382,7 @@
 
                     <TextBlock Text="Help" Style="{StaticResource SectionTitle}" Margin="4,6,0,-10" />
                     <StackPanel x:Name="Help" Spacing="8" />
+                    <HyperlinkButton Content="Privacy policy" NavigateUri="https://thisiskurubaran.github.io/Hopdrop/privacy/" />
                     <TextBlock x:Name="About" Style="{StaticResource SmallText}" Margin="8,0" />
                 </StackPanel>
                 </StackPanel>

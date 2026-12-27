@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -18,7 +20,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +79,7 @@ fun InviteContent(app: Actions, invite: Invite) {
     var agree by remember { mutableStateOf<(() -> Unit)?>(null) }
     LaunchedEffect(invite.id) { keys.requestFocus() }
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp)
+        Modifier.fillMaxWidth().padding(horizontal = edge).padding(bottom = 24.dp)
             .onPreviewKeyEvent {
                 val both = it.isCtrlPressed && it.key == Key.Enter && it.type == KeyEventType.KeyDown
                 if (both) agree?.invoke()
@@ -88,7 +89,7 @@ fun InviteContent(app: Actions, invite: Invite) {
         Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally,
     ) {
         val other = app.status?.run { nearby + favorites + paired }?.find { it.name == invite.peer } ?: Device("", invite.peer)
-        Journey(other.shape, Device("", "", app.status?.kind.orEmpty()).shape, size = 76.dp)
+        Journey(other.shape, Device("", "", app.status?.kind.orEmpty()).shape, size = 68.dp)
         Heading(
             t(if (invite.isText) "{0} wants to send text" else "{0} wants to send files", invite.peer),
             if (invite.isText) "" else "${invite.title}\n${count(invite.files)}, ${human(invite.size)}",
@@ -101,7 +102,7 @@ fun InviteContent(app: Actions, invite: Invite) {
         var skipped by remember(invite.id) { mutableStateOf(setOf<Int>()) }
         var names by remember(invite.id) { mutableStateOf(mapOf<Int, String>()) }
         var renaming by remember(invite.id) { mutableStateOf<Int?>(null) }
-        if (choosing) LazyColumn(Modifier.weight(1f, fill = false)) {
+        if (choosing) LazyColumn(Modifier.weight(1f, fill = false).bleed()) {
             itemsIndexed(invite.choices) { index, file ->
                 Item(
                     names[index] ?: file.name, R.drawable.ic_edit,
@@ -148,17 +149,24 @@ fun DeviceSheet(
         app.setFavorite(device, true, it)
     }
     ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Text(
-            t("Send to {0}", device.name), Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(8.dp)) {
-            Kind.entries.forEach { Item(it.label, it.icon, onClick = { close(); pick(it) }) }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            if (favorite) Item(t("Rename"), R.drawable.ic_edit, onClick = { renaming = true })
-            Item(if (favorite) t("Remove from favorites") else t("Add to favorites"), R.drawable.ic_star,
-                onClick = { close(); app.setFavorite(device, !favorite) })
+        DeviceContent(app, device, favorite, close, { renaming = true }, pick)
+    }
+}
+
+/** What can be done with a device. */
+@Composable
+fun DeviceContent(app: Actions, device: Device, favorite: Boolean, close: () -> Unit, rename: () -> Unit, pick: (Kind) -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = edge), Arrangement.spacedBy(20.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            DeviceArt(device.shape, 60.dp)
+            Text(t("Send to {0}", device.name), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
         }
+        Kinds { close(); pick(it) }
+        Group {
+            if (favorite) Item(t("Rename"), R.drawable.ic_edit, onClick = rename)
+            Item(if (favorite) t("Remove from favorites") else t("Add to favorites"), R.drawable.ic_star, onClick = { close(); app.setFavorite(device, !favorite) }, warm = true) {}
+        }
+        Spacer(Modifier.height(4.dp))
     }
 }
 
@@ -172,8 +180,8 @@ fun AppSheet(close: () -> Unit, done: (Item) -> Unit) = ModalBottomSheet(onDismi
         }
     }
     Text(
-        t("Send an app"), Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
+        t("Send an app"), Modifier.padding(horizontal = edge, vertical = 8.dp).semantics { heading() },
+        style = MaterialTheme.typography.headlineSmall,
     )
     when (val found = apps) {
         null -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(48.dp))

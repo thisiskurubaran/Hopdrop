@@ -77,6 +77,7 @@ private struct HelpRows: View {
                     HelpText(page: page).navigationTitle(page.title).navigationBarTitleDisplayMode(.inline)
                 } label: { Text(page.title) }
             }
+            SwiftUI.Link(destination: Bridge.privacyPolicy) { Label(t("Privacy policy"), systemImage: "arrow.up.right.square") }
         }
         .task(id: Words.shared.code) { pages = await Model.shared.load(Bridge.help) }
     }

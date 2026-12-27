@@ -30,6 +30,8 @@ Sent
 Received
 Not everyone got it. {0}
 Copy text
+Open
+Open folder
 Dismiss
 1 file
 {0} files
@@ -49,12 +51,11 @@ Receiving
 Everyone nearby can send to you without asking.
 Paired devices and favorites can send to you without asking.
 You’re always asked before anything is received.
-Open
-Open folder
-Information
-Remove from list
+More options
 From {0}
 Close
+Information
+Remove from list
 Sending
 Send to
 Back
@@ -69,11 +70,14 @@ Send
 Send text
 Text or link
 Next
-Looking for devices
 Nearby
+Not connected
+Looking for devices
 Search again
+Connect to Wi-Fi to find devices nearby.
 Open Hopdrop on the other device.
 Enter an address
+Help
 Paired
 Such as 192.168.1.20, or just 20
 Find
@@ -92,10 +96,25 @@ Choose devices
 Send to 1 device
 Send to {0} devices
 Appearance
-Advanced
 Paired devices
-Help
+None yet
+Advanced
+Local network only
+About
 Version {0}
+Report a problem
+Sends files, folders, photos and text between your devices. Free, open source, and no account.
+Version
+Package name
+Copied
+Copy
+Source code
+Licenses
+Privacy policy
+Terms of use
+System
+Light
+Dark
 Others can find this device and send to it.
 Accept from known devices
 Paired devices and favorites can send without asking.
@@ -120,20 +139,15 @@ Laptop
 Desktop
 Model
 Leave it empty for the usual one.
-Not connected
 If another device can’t find this one, enter the address or just the number there.
 Theme
-System
-Light
-Dark
 Language
 Animations
-None yet
+Turned off for all apps in this phone’s settings.
 Devices pair when one scans the other’s code
 Remove
 Remove {0}?
 You’ll need a new code to pair again.
-Local network only
 Contacts no outside server. Devices on other networks can’t be reached.
 Automatic
 {0} (now {1})
@@ -178,6 +192,7 @@ Browsers warn first, because they don’t know this device’s certificate.
 Without this, others on the network could read along.
 Open link
 Share
+Settings
 Open this link to send to this device
 Open this link in a browser
 Scan with Hopdrop
@@ -194,8 +209,8 @@ Waiting for them to accept
 Connecting
 Connection lost, resuming
 To {0}
-{0} of {1}
 {0}/s
+{0} of {1}
 {0} left
 Direct connection
 Through a relay
@@ -204,13 +219,11 @@ Resuming
 Not sent
 Waiting
 Stop
-Copy
 QR code
 Transfers
 Waiting to resume
 Waiting for the other device
 Receive
-Settings
 Scan
 Something went wrong
 OK
@@ -253,8 +266,6 @@ Saved in Files, under On My iPhone > Hopdrop.
 Send to several devices at once
 Drop files or folders here
 This device
-About
-Version
 General
 Devices
 Open at login
@@ -280,7 +291,6 @@ Paste a code
 On the other device, choose what to send, then Show a Code and Copy Code.
 No Camera
 Allow the camera in Settings, or paste the code below.
-Copied
 Apps
 Blue
 Black
@@ -294,6 +304,7 @@ Received files are saved in Downloads.
 Saves pictures and videos you receive to Photos.
 Scan codes shown by your other devices.
 The other device declined.
+The other device is busy with another transfer.
 The other device needs a PIN.
 This device needs a PIN.
 Too many wrong PINs. Try again in a minute.

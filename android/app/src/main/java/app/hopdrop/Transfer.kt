@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
@@ -29,6 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -41,7 +42,7 @@ import com.google.zxing.qrcode.QRCodeWriter
 
 @Composable
 fun TransferScreen(app: Actions, status: Status) = Column(
-    Modifier.widthIn(max = 480.dp).fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    Modifier.widthIn(max = 480.dp).fillMaxSize().padding(edge), horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     val p = status.progress
     val context = LocalContext.current
@@ -89,15 +90,21 @@ fun TransferScreen(app: Actions, status: Status) = Column(
                 },
                 buildList {
                     if (p.peer.isNotEmpty()) add(t(if (p.sending) "To {0}" else "From {0}", p.peer))
-                    if (moving) {
-                        add(t("{0} of {1}", human(p.bytes), human(p.size)) + ", " + t("{0}/s", human(app.speed)))
-                        if (app.speed > 0) add(t("{0} left", DateUtils.formatElapsedTime((p.size - p.bytes) / app.speed + 1)))
-                        if (p.route == "direct") add(t("Direct connection"))
-                        if (p.route == "relay") add(t("Through a relay"))
-                        if (p.resumedFrom > 0) add(t("Resumed from {0}", human(p.resumedFrom)))
-                    }
                 }.joinToString("\n"),
             )
+            if (moving) {
+                Panel(Modifier.fillMaxWidth()) {
+                    Row(Modifier.height(IntrinsicSize.Max)) {
+                        Reading(t("{0}/s", human(app.speed)), t("{0} of {1}", human(p.bytes), human(p.size)), Modifier.weight(1f))
+                        VerticalDivider()
+                        Reading(
+                            if (app.speed > 0) t("{0} left", DateUtils.formatElapsedTime((p.size - p.bytes) / app.speed + 1)) else "–",
+                            when (p.route) { "direct" -> t("Direct connection"); "relay" -> t("Through a relay"); else -> "" }, Modifier.weight(1f),
+                        )
+                    }
+                }
+                if (p.resumedFrom > 0) Text(t("Resumed from {0}", human(p.resumedFrom)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (p.recipients.isNotEmpty()) Group {
                 p.recipients.forEach { recipient ->
                     Item(recipient.name, Device("", recipient.name).icon) {
@@ -117,6 +124,13 @@ fun TransferScreen(app: Actions, status: Status) = Column(
     Pill(t("Stop"), Tone.Quiet, Modifier.fillMaxWidth(), large = true, tap = app::stop)
 }
 
+/** A large number with what it means below. */
+@Composable
+private fun Reading(value: String, detail: String, modifier: Modifier) = Column(modifier.padding(16.dp), Arrangement.spacedBy(2.dp)) {
+    Text(value, style = MaterialTheme.typography.headlineSmall)
+    if (detail.isNotEmpty()) Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 /** What a browser is sending right now. */
 @Composable
 private fun Arriving(incoming: Incoming) = Panel {
@@ -124,7 +138,7 @@ private fun Arriving(incoming: Incoming) = Panel {
         Text(incoming.title, style = MaterialTheme.typography.titleMedium)
         LinearProgressIndicator(
             { if (incoming.size > 0) incoming.bytes.toFloat() / incoming.size else 1f }, Modifier.fillMaxWidth(),
-            trackColor = tones.soft,
+            color = tones.brand, trackColor = tones.quiet,
         )
         Text(t("{0} of {1}", human(incoming.bytes), human(incoming.size)))
     }
@@ -156,7 +170,7 @@ private fun QrCode(code: String) {
     Image(
         image, t("QR code"),
         Modifier.widthIn(max = 280.dp).fillMaxWidth().aspectRatio(1f)
-            .clip(RoundedCornerShape(24.dp)).background(Color.White).padding(8.dp),
+            .clip(MaterialTheme.shapes.medium).background(Color.White).padding(10.dp),
         filterQuality = FilterQuality.None,
     )
 }

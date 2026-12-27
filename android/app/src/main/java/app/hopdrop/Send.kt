@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,36 +56,41 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
-fun SendScreen(app: Actions, status: Status) = Page {
+fun SendScreen(app: Actions, status: Status, open: (String) -> Unit) = Page {
     val picker = rememberPicker(app)
     var opened by remember { mutableStateOf<Device?>(null) }
     app.result?.takeIf { it.sending }?.let { ResultCard(app, it) }
     if (app.notice.isNotEmpty()) MessageCard(R.drawable.ic_info, app.notice, null, app::closeNotice)
-    Kinds { picker(it, null) }
-    Devices(app, status, null) { opened = it }
+    val alone = status.favorites.isEmpty() && status.others.isEmpty()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Scene(if (alone) 180.dp else 116.dp, Modifier.bleed(), searching = alone)
+        Kinds { picker(it, null) }
+    }
+    Devices(app, status, null, open) { opened = it }
     opened?.let { device ->
         DeviceSheet(app, device, status.favorites.any { it.id == device.id }, { opened = null }) { picker(it, device) }
     }
 }
 
-/** What to send, all in one card. */
+/** What to send, in one frame with thin lines between. */
 @Composable
-private fun Kinds(pick: (Kind) -> Unit) = Panel(Modifier.fillMaxWidth()) {
-    BoxWithConstraints(Modifier.padding(12.dp)) {
+fun Kinds(pick: (Kind) -> Unit) = Panel(Modifier.fillMaxWidth()) {
+    BoxWithConstraints(Modifier.background(MaterialTheme.colorScheme.outlineVariant)) {
         val columns = if (maxWidth >= 520.dp) 6 else 3
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Kind.entries.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
+                Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(1.dp)) {
                     row.forEach { kind ->
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                                .clickable(role = Role.Button) { pick(kind) }.padding(vertical = 8.dp),
-                            Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
+                            Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.background)
+                                .clickable(role = Role.Button) { pick(kind) }.padding(vertical = 12.dp, horizontal = 4.dp),
+                            Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
                         ) {
-                            Chip(kind.icon, warm = kind.ordinal % 2 == 1, side = 56.dp)
-                            Text(kind.label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+                            DotIcon(kind.icon, 44.dp, if (kind.ordinal % 2 == 1) tones.warmDots else MaterialTheme.colorScheme.onSurface)
+                            Text(kind.label, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -107,26 +113,26 @@ private fun rememberPicker(app: Actions): (Kind, Device?) -> Unit {
 
 /** The devices to send to. While choosing several, a tap marks one. */
 @Composable
-private fun Devices(app: Actions, status: Status, chosen: Set<String>?, pick: (Device) -> Unit) {
+private fun Devices(app: Actions, status: Status, chosen: Set<String>?, help: ((String) -> Unit)? = null, pick: (Device) -> Unit) {
     var asking by rememberSaveable { mutableStateOf(false) }
     val near = status.favorites.map { it to true } + status.others.map { it to false }
     val card: @Composable (Device, Boolean) -> Unit = { device, favorite ->
         DeviceCard(device, favorite, chosen?.contains(device.id)) { pick(device) }
     }
-    Section(if (near.isEmpty()) t("Looking for devices") else t("Nearby"), {
+    val offline = status.address.isEmpty()
+    Section(if (near.isNotEmpty()) t("Nearby") else if (offline) t("Not connected") else t("Looking for devices"), {
         if (status.scanning) CircularProgressIndicator(Modifier.padding(14.dp).size(20.dp), strokeWidth = 2.5.dp)
         else IconAction(R.drawable.ic_refresh, t("Search again"), app::rescan)
     }) {
-        if (near.isEmpty()) Hero({ Beacon(it, searching = true) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column {
-                    OwnName(app, status)
-                    Text(
-                        t("Open Hopdrop on the other device."), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+        if (near.isEmpty()) Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (app.outbox != null) Scene(200.dp, Modifier.bleed(), searching = true)
+            Column {
+                OwnName(app, status)
+                Text(if (offline) t("Connect to Wi-Fi to find devices nearby.") else t("Open Hopdrop on the other device."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Pill(t("Enter an address"), Tone.Soft) { asking = true }
+                if (help != null) Pill(t("Help"), Tone.Soft) { help("Troubleshooting") }
             }
         } else {
             val cells = near.map<_, @Composable () -> Unit> { (device, favorite) -> { card(device, favorite) } }
@@ -161,25 +167,21 @@ private fun DeviceCard(device: Device, favorite: Boolean, chosen: Boolean?, tap:
     },
     if (chosen == true) tones.accent else null, tap,
 ) {
-    Column(Modifier.fillMaxHeight().padding(8.dp).padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.fillMaxWidth().height(96.dp).background(tones.soft.copy(alpha = 0.6f), RoundedCornerShape(16.dp)), Alignment.Center,
-        ) {
-            DeviceArt(device.shape, 68.dp)
-            if (favorite) Icon(painterResource(R.drawable.ic_star), null, Modifier.align(Alignment.TopEnd).padding(10.dp).size(16.dp), tones.amber)
+    Column(Modifier.fillMaxHeight().padding(14.dp)) {
+        Box(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            DeviceArt(device.shape, 70.dp)
+            if (favorite) Icon(painterResource(R.drawable.ic_star), null, Modifier.align(Alignment.TopEnd).size(18.dp), tones.onWarm)
         }
-        Text(
-            device.name, Modifier.padding(top = 12.dp, start = 4.dp, end = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium,
-        )
+        Text(device.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp, lineHeight = 23.sp))
         if (device.model.isNotEmpty() && !device.name.contains(device.model, ignoreCase = true)) Text(
             device.model, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
         )
-        Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
-        if (chosen != null) Checkbox(chosen, null, Modifier.height(40.dp))
-        else Box(Modifier.fillMaxWidth().heightIn(min = 40.dp).background(tones.brand, CircleShape), Alignment.Center) {
-            Text(t("Send"), color = tones.onBrand, style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.weight(1f).heightIn(min = 10.dp))
+        if (chosen != null) Checkbox(chosen, null, Modifier.height(24.dp))
+        else Row(Modifier.heightIn(min = 24.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Text(t("Send"), color = tones.accent, style = MaterialTheme.typography.titleMedium)
+            Icon(painterResource(R.drawable.ic_send), null, Modifier.size(18.dp), tones.accent)
         }
     }
 }
@@ -190,12 +192,12 @@ private fun AddressCard(tap: () -> Unit) {
     val line = MaterialTheme.colorScheme.outlineVariant
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        Modifier.fillMaxSize().heightIn(min = 160.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = tap)
+        Modifier.fillMaxSize().heightIn(min = 140.dp).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = tap)
             .drawBehind {
-                val width = 1.5.dp.toPx()
+                val width = 1.dp.toPx()
                 drawRoundRect(
-                    line, Offset(width / 2, width / 2), Size(size.width - width, size.height - width), CornerRadius(24.dp.toPx()),
-                    Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))),
+                    line, Offset(width / 2, width / 2), Size(size.width - width, size.height - width), CornerRadius(8.dp.toPx()),
+                    Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx()))),
                 )
             }.padding(12.dp),
         Arrangement.spacedBy(10.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,

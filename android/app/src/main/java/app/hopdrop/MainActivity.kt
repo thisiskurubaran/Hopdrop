@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity(), Actions {
     private var shownHistory = 0L
     override var networks by mutableStateOf(listOf<NetworkCard>())
     override var help by mutableStateOf(listOf<HelpPage>())
-    override val version get() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+    override val version by lazy { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() }
 
     private val settings by lazy { getSharedPreferences("look", MODE_PRIVATE) }
     private var ownLook by mutableStateOf(Look())
@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity(), Actions {
         Engine.start(this)
         showDestination()
         ownLook = settings.run {
-            Look(getString("theme", null) ?: "system", getString("color", null) ?: "blue", getBoolean("animations", true))
+            Look(getString("theme", null) ?: "dark", getString("color", null) ?: "blue", getBoolean("animations", true))
         }
         ownCloses = settings.getBoolean("closes", false)
         Engine.run {

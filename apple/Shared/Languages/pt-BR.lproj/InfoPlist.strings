@@ -1,4 +1,4 @@
 NSLocalNetworkUsageDescription = "O Hopdrop encontra seus outros dispositivos nesta rede e se conecta a eles.";
 NSDownloadsFolderUsageDescription = "Os arquivos recebidos são salvos em Downloads.";
 NSPhotoLibraryAddUsageDescription = "Salva em Fotos as fotos e os vídeos que você recebe.";
-NSCameraUsageDescription = "Leia os códigos mostrados pelos seus outros dispositivos.";
+NSCameraUsageDescription = "Escaneie os códigos mostrados pelos seus outros dispositivos.";

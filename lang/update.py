@@ -21,7 +21,7 @@ Hopdrop finds and connects to your other devices on this network.
 Received files are saved in Downloads.
 Saves pictures and videos you receive to Photos.
 Scan codes shown by your other devices.
-The other device declined.|The other device needs a PIN.|This device needs a PIN.
+The other device declined.|The other device is busy with another transfer.|The other device needs a PIN.|This device needs a PIN.
 Too many wrong PINs. Try again in a minute.|A PIN needs 4 to 32 characters.
 This device is not allowed, or the code was already used.
 The sender is no longer waiting.|That device is not receiving right now.|This device is not receiving right now.

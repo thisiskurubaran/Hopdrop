@@ -27,6 +27,8 @@ enum Bridge {
         try JSONDecoder().decode(Reply<[NetworkCard]>.self, from: call(["do": "networks"])).ok ?? []
     }
 
+    static let privacyPolicy = URL(string: "https://thisiskurubaran.github.io/Hopdrop/privacy/")!
+
     static func help() throws -> [HelpPage] {
         try JSONDecoder().decode(Reply<[HelpPage]>.self, from: call(["do": "help"])).ok ?? []
     }

@@ -1,4 +1,4 @@
 NSLocalNetworkUsageDescription = "Hopdrop mencari dan terhubung ke perangkat Anda yang lain di jaringan ini.";
 NSDownloadsFolderUsageDescription = "File yang diterima disimpan di Unduhan.";
-NSPhotoLibraryAddUsageDescription = "Menyimpan foto dan video yang Anda terima ke Foto.";
+NSPhotoLibraryAddUsageDescription = "Menyimpan foto dan video yang Anda terima ke aplikasi Foto.";
 NSCameraUsageDescription = "Pindai kode yang ditampilkan perangkat Anda yang lain.";

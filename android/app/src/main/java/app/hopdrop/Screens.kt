@@ -1,6 +1,14 @@
 package app.hopdrop
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,16 +17,22 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,9 +48,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -113,8 +129,9 @@ private val areas = listOf("Send" to R.drawable.ic_send, "Receive" to R.drawable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HopdropApp(app: Actions) {
-    var page by rememberSaveable { mutableStateOf("Send") }
+fun HopdropApp(app: Actions, first: String = "Send") {
+    var page by rememberSaveable { mutableStateOf(first) }
+    val open = { to: String -> page = to }
     val status = app.status
     val busy = status?.progress?.busy == true
     val sending = status?.progress?.sending == true
@@ -151,8 +168,8 @@ fun HopdropApp(app: Actions) {
                                     choosing -> t("Send to")
                                     else -> app.help.find { it.id == page }?.title ?: t(page)
                                 },
-                                Modifier.semantics { heading() },
-                                style = if (large) MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.titleLarge,
+                                Modifier.padding(start = if (tabs && area || busy || status == null) edge - 16.dp else 0.dp).semantics { heading() },
+                                style = if (large) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall,
                             )
                         },
                         navigationIcon = {
@@ -175,15 +192,18 @@ fun HopdropApp(app: Actions) {
                     status == null -> Starting(app.notice)
                     busy -> TransferScreen(app, status)
                     choosing -> TargetScreen(app, status, several) { several = it }
-                    page == "Send" -> SendScreen(app, status)
-                    page == "Receive" -> ReceiveScreen(app, status)
-                    page == "Settings" -> SettingsScreen(app, status) { page = it }
-                    page == "This device" -> DeviceScreen(app, status)
-                    page == "Receiving" -> ReceivingScreen(app, status)
-                    page == "Appearance" -> AppearanceScreen(app)
-                    page == "Paired devices" -> PairedScreen(app, status)
-                    page == "Advanced" -> AdvancedScreen(app, status)
-                    else -> HelpScreen(app.help.find { it.id == page })
+                    else -> Pages(page) { page -> when (page) {
+                        "Send" -> SendScreen(app, status, open)
+                        "Receive" -> ReceiveScreen(app, status)
+                        "Settings" -> SettingsScreen(app, status, open)
+                        "About" -> AboutScreen(app)
+                        "This device" -> DeviceScreen(app, status)
+                        "Receiving" -> ReceivingScreen(app, status)
+                        "Appearance" -> AppearanceScreen(app)
+                        "Paired devices" -> PairedScreen(app, status)
+                        "Advanced" -> AdvancedScreen(app, status)
+                        else -> HelpScreen(app.help.find { it.id == page })
+                    } }
                 }
             }
         }
@@ -200,21 +220,49 @@ fun HopdropApp(app: Actions) {
     }
 }
 
+/** Pages inside the settings come from the side, and the three areas fade. */
 @Composable
-private fun AreaBar(page: String, open: (String) -> Unit) = NavigationBar {
+private fun Pages(page: String, content: @Composable (String) -> Unit) {
+    if (!tones.animated) return content(page)
+    AnimatedContent(page, Modifier.fillMaxSize(), {
+        val inner = { name: String -> areas.none { it.first == name } }
+        val way = if (inner(targetState) && !inner(initialState)) 1 else if (inner(initialState) && !inner(targetState)) -1 else 0
+        (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { way * it / 10 }) togetherWith
+            (fadeOut(tween(120)) + slideOutHorizontally(tween(120)) { -way * it / 10 })
+    }, Alignment.TopCenter, contentKey = { it }) { content(it) }
+}
+
+@Composable
+private fun AreaBar(page: String, open: (String) -> Unit) = Column(Modifier.background(MaterialTheme.colorScheme.background)) {
     // Pages inside the settings still belong there.
     val current = page.takeIf { areas.any { it.first == page } } ?: "Settings"
-    areas.forEach { (name, icon) ->
-        NavigationBarItem(name == current, { open(name) }, { Icon(painterResource(icon), null) }, label = { Text(t(name)) })
+    HorizontalDivider()
+    Row(Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets).selectableGroup()) {
+        areas.forEach { (name, icon) ->
+            val here = name == current
+            val color = if (here) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+            Column(
+                Modifier.weight(1f).selectable(here, role = Role.Tab) { open(name) }.padding(top = 10.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // The logo's drop lies above the open one.
+                Box(Modifier.size(6.dp).background(if (here) tones.amber else Color.Transparent, CircleShape))
+                Icon(painterResource(icon), null, Modifier.padding(top = 6.dp, bottom = 4.dp).size(24.dp), color)
+                Text(t(name), color = color, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium)
+            }
+        }
     }
 }
 
 @Composable
-private fun AreaRail(page: String, open: (String) -> Unit) = NavigationRail {
+private fun AreaRail(page: String, open: (String) -> Unit) = NavigationRail(containerColor = MaterialTheme.colorScheme.background) {
     val current = page.takeIf { areas.any { it.first == page } } ?: "Settings"
     Column(Modifier.fillMaxHeight(), Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
         areas.forEach { (name, icon) ->
-            NavigationRailItem(name == current, { open(name) }, { Icon(painterResource(icon), null) }, label = { Text(t(name)) })
+            NavigationRailItem(
+                name == current, { open(name) }, { Icon(painterResource(icon), null) }, label = { Text(t(name)) },
+                colors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = tones.onWarm),
+            )
         }
     }
 }
@@ -223,5 +271,5 @@ private fun AreaRail(page: String, open: (String) -> Unit) = NavigationRail {
 private fun Starting(notice: String) = Column(
     Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally,
 ) {
-    if (notice.isEmpty()) HopLoader(Modifier.width(72.dp)) else Text(notice, textAlign = TextAlign.Center)
+    if (notice.isEmpty()) DotArch(null, Modifier.size(96.dp, 50.dp), 3.dp) else Text(notice, textAlign = TextAlign.Center)
 }

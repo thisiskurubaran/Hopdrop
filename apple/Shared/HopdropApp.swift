@@ -57,6 +57,7 @@ private struct FileCommands: Commands {
         #if os(macOS)
         CommandGroup(replacing: .help) {
             Button(t("Hopdrop Help")) { openWindow(id: "help") }.keyboardShortcut("?")
+            SwiftUI.Link(t("Privacy policy"), destination: Bridge.privacyPolicy)
         }
         #endif
     }

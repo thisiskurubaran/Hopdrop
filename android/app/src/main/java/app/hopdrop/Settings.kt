@@ -1,14 +1,20 @@
 package app.hopdrop
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +32,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,33 +55,74 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private const val SITE = "https://thisiskurubaran.github.io/Hopdrop"
+private const val SOURCE = "https://github.com/thisiskurubaran/Hopdrop"
 
 @Composable
 fun SettingsScreen(app: Actions, status: Status, open: (String) -> Unit) = Page {
-    Panel(Modifier.fillMaxWidth(), tap = { open("This device") }) {
-        Row(Modifier.padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-            Box(Modifier.size(76.dp).background(tones.soft.copy(alpha = 0.6f), RoundedCornerShape(16.dp)), Alignment.Center) {
-                DeviceArt(Device("", "", status.kind).shape, 60.dp)
-            }
-            Column(Modifier.weight(1f)) {
-                Text(status.device, style = MaterialTheme.typography.titleLarge)
-                if (status.model != status.device) Text(status.model, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(painterResource(R.drawable.ic_next), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(
+        Modifier.bleed().fillMaxWidth().clickable(role = Role.Button) { open("This device") }.padding(horizontal = edge, vertical = 14.dp),
+        Arrangement.spacedBy(20.dp), Alignment.CenterVertically,
+    ) {
+        DeviceArt(Device("", "", status.kind).shape, 72.dp)
+        Column(Modifier.weight(1f)) {
+            Text(status.device, style = MaterialTheme.typography.headlineSmall)
+            if (status.model != status.device) Text(status.model, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Group {
-        Item(t("Receiving"), R.drawable.ic_download, onClick = { open("Receiving") })
-        Item(t("Appearance"), R.drawable.ic_palette, onClick = { open("Appearance") }, warm = true)
-        Item(t("Advanced"), R.drawable.ic_tune, onClick = { open("Advanced") })
-        Item(t("Paired devices"), R.drawable.ic_link, onClick = { open("Paired devices") }, warm = true)
+        // What is chosen can be read without opening anything.
+        Item(t("Receiving"), R.drawable.ic_download, asks(status), { open("Receiving") })
+        Item(t("Appearance"), R.drawable.ic_palette, themes().find { it.first == app.look.theme }?.second, { open("Appearance") }, true)
+        Item(t("Paired devices"), R.drawable.ic_link, status.paired.joinToString { it.name }.ifEmpty { t("None yet") }, { open("Paired devices") })
+        Item(t("Advanced"), R.drawable.ic_tune, if (status.localOnly) t("Local network only") else null, { open("Advanced") }, true)
     }
-    Section(t("Help")) {
-        Group { app.help.forEach { page -> Item(page.title, null, onClick = { open(page.id) }) } }
-    }
-    Note("Hopdrop · " + t("Version {0}", app.version))
+    Section(t("Help")) { Group { app.help.forEach { page -> Item(page.title, null, onClick = { open(page.id) }) } } }
+    Section(t("About")) { Group {
+        Item("Hopdrop", R.drawable.ic_info, t("Version {0}", app.version), { open("About") })
+        Item(t("Report a problem"), R.drawable.ic_warning, onClick = { app.open("$SITE/support/") }, warm = true) { Outside() }
+    } }
 }
+
+/** Marks what opens in the browser. */
+@Composable
+private fun Outside() = Icon(painterResource(R.drawable.ic_web), null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+
+/** What Hopdrop is, which one this is, and where it comes from. */
+@Composable
+fun AboutScreen(app: Actions) = Page {
+    val context = LocalContext.current
+    val name = context.packageName
+    var copied by remember { mutableStateOf(false) }
+    Scene(190.dp, Modifier.bleed())
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Hopdrop", style = MaterialTheme.typography.displaySmall)
+        Text(
+            t("Sends files, folders, photos and text between your devices. Free, open source, and no account."),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+    Group {
+        Item(t("Version"), R.drawable.ic_info, app.version)
+        Item(t("Package name"), R.drawable.ic_apps, name, {
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Hopdrop", name))
+            copied = true
+        }, true) { Text(if (copied) t("Copied") else t("Copy"), color = tones.accent, style = MaterialTheme.typography.labelLarge) }
+    }
+    Group {
+        Item(t("Source code"), R.drawable.ic_code, "GitHub", { app.open(SOURCE) }) { Outside() }
+        Item(t("Licenses"), R.drawable.ic_file, "MIT", { app.open("$SITE/licenses/") }, true) { Outside() }
+        Item(t("Privacy policy"), R.drawable.ic_lock, null, { app.open("$SITE/privacy/") }) { Outside() }
+        Item(t("Terms of use"), R.drawable.ic_text, null, { app.open("$SITE/terms/") }, true) { Outside() }
+    }
+}
+
+private fun themes() = listOf("system" to t("System"), "light" to t("Light"), "dark" to t("Dark"))
 
 @Composable
 fun ReceivingScreen(app: Actions, status: Status) = Page {
@@ -134,14 +183,12 @@ fun DeviceScreen(app: Actions, status: Status) = Page {
 @Composable
 fun AppearanceScreen(app: Actions) = Page {
     Group {
-        ChoiceItem(
-            t("Theme"), R.drawable.ic_theme, app.look.theme, listOf("system" to t("System"), "light" to t("Light"), "dark" to t("Dark")),
-        ) { app.look = app.look.copy(theme = it) }
+        Segments(t("Theme"), app.look.theme, themes()) { app.look = app.look.copy(theme = it) }
         ColorItem(app.look.color) { app.look = app.look.copy(color = it) }
         ChoiceItem(
             t("Language"), R.drawable.ic_text, app.language, listOf("" to t("System")) + Words.languages,
         ) { app.language = it }
-        SwitchRow(t("Animations"), null, app.look.animations, R.drawable.ic_refresh) { app.look = app.look.copy(animations = it) }
+        SwitchRow(t("Animations"), if (phoneAnimates()) null else t("Turned off for all apps in this phone’s settings."), app.look.animations, R.drawable.ic_refresh) { app.look = app.look.copy(animations = it) }
     }
 }
 
@@ -200,8 +247,8 @@ fun AdvancedScreen(app: Actions, status: Status) = Page {
 @Composable
 fun HelpScreen(page: HelpPage?) = Page {
     page?.sections?.forEach { (title, text) ->
-        Column(Modifier.padding(horizontal = 8.dp), Arrangement.spacedBy(4.dp)) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             SelectionContainer { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
@@ -209,7 +256,7 @@ fun HelpScreen(page: HelpPage?) = Page {
 
 @Composable
 private fun Note(text: String) = Text(
-    text, Modifier.padding(horizontal = 16.dp), MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+    text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
 )
 
 /** A value that is typed in a dialog. */
@@ -228,7 +275,9 @@ private fun EditItem(
 private fun ColorItem(value: String, choose: (String) -> Unit) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val name = if (value == "wallpaper") t("Like the wallpaper") else presetColors.find { it.first == value }?.second
-    Item(t("Color"), R.drawable.ic_palette, name?.let { t(it) } ?: value, { choosing = true })
+    Item(t("Color"), R.drawable.ic_palette, name?.let { t(it) } ?: value, { choosing = true }) {
+        Box(Modifier.size(24.dp).background(tones.brand, CircleShape))
+    }
     if (!choosing) return
     val before = remember { value }
     var draft by rememberSaveable { mutableStateOf(value) }
@@ -273,6 +322,33 @@ private fun ColorItem(value: String, choose: (String) -> Unit) {
 private fun Amount(name: String, value: Float, change: (Float) -> Unit) = Column {
     Text(name)
     Slider(value, change, Modifier.semantics { contentDescription = name })
+}
+
+/** A few choices side by side, so that one tap is enough. */
+@Composable
+private fun Segments(title: String, value: String, choices: List<Pair<String, String>>, choose: (String) -> Unit) = Column(
+    Modifier.padding(horizontal = edge).padding(bottom = 20.dp), Arrangement.spacedBy(12.dp),
+) {
+    Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp))
+    Panel(Modifier.fillMaxWidth()) {
+        Row(Modifier.selectableGroup().height(IntrinsicSize.Max)) {
+            choices.forEachIndexed { place, (id, label) ->
+                if (place > 0) VerticalDivider()
+                val here = id == value
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp)
+                        .background(if (here) MaterialTheme.colorScheme.onSurface else Color.Transparent)
+                        .selectable(here, role = Role.RadioButton) { choose(id) }.padding(6.dp),
+                    Alignment.Center,
+                ) {
+                    Text(
+                        label, color = if (here) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center, style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** A value that is chosen from a few. */

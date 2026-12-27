@@ -2,15 +2,11 @@ package app.hopdrop
 
 import android.app.Activity
 import android.os.Build
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -19,30 +15,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.core.view.WindowCompat
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 // The logo's colors, always flat.
 private val amber = Color(0xFFFFC53D)
 private val ink = Color(0xFF10163A)
-private val night = Color(0xFF0A0C16)
+private val night = Color(0xFF08090F)
 
 /** The colors to pick from. Those with a "#" work like any other the user may choose. */
 val presetColors = listOf(
@@ -68,13 +60,16 @@ class Tones(
 ) {
     val amber = app.hopdrop.amber
     /** For every second symbol. */
-    val warm = if (dark) Color(0xFF3A2F16) else Color(0xFFFFF1D0)
+    val warm = if (dark) Color(0xFF2A2415) else Color(0xFFFFF1D0)
     val onWarm = if (dark) amber else Color(0xFF8A5A00)
-    val quiet = if (dark) Color(0xFF2A2D37) else Color(0xFFE9EBF0)
-    val good = if (dark) Color(0xFF4CC97B) else Color(0xFF23A455)
-    /** The case of a drawn device. */
-    val case = if (dark) Color(0xFF565C70) else Color(0xFF20232F)
-    val off = if (dark) Color(0xFF343846) else Color(0xFFB9BDCA)
+    /** Points may be brighter than text. */
+    val warmDots = if (dark) amber else Color(0xFFD08A00)
+    val quiet = if (dark) Color(0xFF161B36) else Color(0xFFE3E7F5)
+    /** What is switched off, or cannot be reached. */
+    val off = if (dark) Color(0xFF4A5480) else Color(0xFFA9B1CE)
+    /** Points on the floor. */
+    val near = if (dark) Color(0xFF38458A) else Color(0xFFA3AEDB)
+    val far = if (dark) Color(0xFF222B57) else Color(0xFFCDD4EC)
 }
 
 private val LocalTones = staticCompositionLocalOf { tones("blue", false) }
@@ -97,12 +92,12 @@ private fun tones(id: String, dark: Boolean): Tones {
         id == "black" -> Color(0xFF48484A)
         // A very dark color would not stand out from a dark screen.
         id.startsWith("#") -> if (color.contrast(Color(0xFF1C1C1E)) < 1.35f) lerp(color, Color.White, 0.2f) else color
-        else -> Color(0xFF3D5AFE)
+        else -> Color(0xFF3F5CFF)
     }
     val accent = when {
         id == "black" -> if (dark) Color(0xFFD1D1D6) else color
         id.startsWith("#") -> if (dark) color.until(5f, Color(0xFF1C1C1E), Color.White) else color.until(5.5f, Color(0xFFF2F2F7), Color.Black)
-        else -> if (dark) Color(0xFF8093FF) else color
+        else -> if (dark) Color(0xFF8C9CFF) else color
     }
     val white = color.contrast(Color.White).let { it >= 4.5f || it > color.contrast(ink) }
     val soft = if (dark) lerp(brand, night, 0.7f) else lerp(brand, Color.White, 0.9f)
@@ -111,10 +106,10 @@ private fun tones(id: String, dark: Boolean): Tones {
 
 /** Neutral, so that the main color is left for what can be tapped. */
 private fun Tones.scheme() = (if (dark) darkColorScheme() else lightColorScheme()).run {
-    val card = if (dark) Color(0xFF191B22) else Color.White
-    val canvas = if (dark) Color(0xFF0C0D11) else Color(0xFFF4F5F8)
-    val text = if (dark) Color(0xFFECEEF4) else Color(0xFF14161F)
-    val second = if (dark) Color(0xFFA9ADBB) else Color(0xFF5E6373)
+    val card = if (dark) Color(0xFF0D1020) else Color.White
+    val canvas = if (dark) night else Color(0xFFF4F6FD)
+    val text = if (dark) Color(0xFFF2F4FF) else ink
+    val second = if (dark) Color(0xFF97A2CF) else Color(0xFF56608A)
     copy(
         primary = accent, onPrimary = if (accent.contrast(Color.White) >= 4.5f) Color.White else ink,
         primaryContainer = soft, onPrimaryContainer = accent,
@@ -122,16 +117,16 @@ private fun Tones.scheme() = (if (dark) darkColorScheme() else lightColorScheme(
         tertiary = onWarm, tertiaryContainer = warm, onTertiaryContainer = onWarm,
         background = canvas, onBackground = text, surface = canvas, onSurface = text,
         surfaceVariant = quiet, onSurfaceVariant = second, surfaceTint = Color.Transparent,
-        outline = if (dark) Color(0xFF7D8292) else Color(0xFF7B8090), outlineVariant = if (dark) Color(0xFF30333E) else Color(0xFFDFE1E8),
+        outline = if (dark) Color(0xFF6D78A8) else Color(0xFF7480AB), outlineVariant = if (dark) Color(0xFF262E55) else Color(0xFFCBD2EA),
         surfaceContainerLowest = card, surfaceContainerLow = card, surfaceContainer = card,
-        surfaceContainerHigh = if (dark) Color(0xFF20232B) else Color.White, surfaceContainerHighest = quiet,
+        surfaceContainerHigh = if (dark) Color(0xFF10142A) else Color.White, surfaceContainerHighest = quiet,
     )
 }
 
 /** How the user wants the app to look. */
 data class Look(
     /** "light", "dark", or anything else for the system's. */
-    val theme: String = "system",
+    val theme: String = "dark",
     /** "blue", "black", "wallpaper", or a color such as "#1B7F4B". */
     val color: String = "blue",
     val animations: Boolean = true,
@@ -151,7 +146,7 @@ fun HopdropTheme(look: Look, content: @Composable () -> Unit) {
     val base = wallpaper?.run { Tones(dark, primary, onPrimary, primary, primaryContainer) } ?: tones(look.color, dark)
     val own = base.run { Tones(dark, brand, onBrand, accent, soft, look.animations) }
     CompositionLocalProvider(LocalTones provides own) {
-        MaterialTheme(wallpaper ?: own.scheme(), content = content)
+        MaterialTheme(wallpaper ?: own.scheme(), shapes = corners, typography = type(), content = content)
     }
 }
 
@@ -169,32 +164,34 @@ fun SystemBarIcons() {
     }
 }
 
-/** The logo's dot, hopping along the logo's arch, while something is awaited. */
-@Composable
-fun HopLoader(modifier: Modifier = Modifier, arch: Color = tones.accent, weight: Float = 0.1f) {
-    if (!tones.animated) return HopArch(modifier, arch, -PI.toFloat() / 4, weight)
-    val turn by rememberInfiniteTransition().animateFloat(
-        0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)),
-    )
-    // There and back, slowing down at both ends.
-    HopArch(modifier, arch, -PI.toFloat() * (1 + cos(turn * 2 * PI.toFloat())) / 2, weight)
-}
+private val hanken = FontFamily(
+    listOf(
+        R.font.hanken_light to FontWeight.Light, R.font.hanken_regular to FontWeight.Normal,
+        R.font.hanken_medium to FontWeight.Medium, R.font.hanken_semibold to FontWeight.SemiBold,
+    ).map { (file, weight) -> Font(file, weight) },
+)
 
+/** Large and light. Letters that the font lacks come from the system's. */
 @Composable
-private fun HopArch(modifier: Modifier, arch: Color, angle: Float, weight: Float) {
-    val dot = tones.amber
-    Canvas(modifier.aspectRatio(5f / 3)) {
-        val line = size.width * weight
-        val ball = max(line, size.width * 0.055f)
-        val radius = (size.width - ball * 2) / 2
-        val center = Offset(size.width / 2, size.height - ball)
-        arch(arch, center, radius, line)
-        drawCircle(dot, ball, Offset(center.x + cos(angle) * radius, center.y + sin(angle) * radius))
+private fun type(): Typography {
+    // Joined or stacked scripts must not be squeezed.
+    val latin = t("Settings").all { it.code < 0x530 }
+    fun TextStyle.own(weight: FontWeight? = null, tight: Float = 0f) =
+        copy(fontFamily = hanken, fontWeight = weight ?: fontWeight, letterSpacing = if (latin) tight.em else 0.em)
+    return Typography().run {
+        copy(
+            displayLarge = displayLarge.own(FontWeight.Light, -0.05f), displayMedium = displayMedium.own(FontWeight.Light, -0.05f),
+            displaySmall = displaySmall.own(FontWeight.Light, -0.045f),
+            headlineLarge = headlineLarge.own(FontWeight.Light, -0.04f), headlineMedium = headlineMedium.own(FontWeight.Light, -0.035f),
+            headlineSmall = headlineSmall.own(FontWeight.Light, -0.03f),
+            titleLarge = titleLarge.own(FontWeight.Normal, -0.025f), titleMedium = titleMedium.own(FontWeight.Medium, -0.01f),
+            titleSmall = titleSmall.own(FontWeight.Medium),
+            bodyLarge = bodyLarge.own(tight = -0.005f), bodyMedium = bodyMedium.own(), bodySmall = bodySmall.own(),
+            labelLarge = labelLarge.own(FontWeight.Medium), labelMedium = labelMedium.own(FontWeight.Medium), labelSmall = labelSmall.own(FontWeight.Medium),
+        )
     }
 }
 
-/** The logo's arch, or the first part of it. */
-fun DrawScope.arch(color: Color, center: Offset, radius: Float, line: Float, part: Float = 1f) = drawArc(
-    color, 180f, 180f * part, false, Offset(center.x - radius, center.y - radius), Size(radius * 2, radius * 2),
-    style = Stroke(line, cap = StrokeCap.Round),
+private val corners = Shapes(
+    RoundedCornerShape(4.dp), RoundedCornerShape(6.dp), RoundedCornerShape(8.dp), RoundedCornerShape(10.dp), RoundedCornerShape(12.dp),
 )

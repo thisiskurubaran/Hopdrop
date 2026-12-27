@@ -1,4 +1,4 @@
 NSLocalNetworkUsageDescription = "Hopdrop இந்த நெட்வொர்க்கில் உள்ள உங்கள் பிற சாதனங்களைக் கண்டறிந்து இணைக்கும்.";
 NSDownloadsFolderUsageDescription = "பெற்ற ஃபைல்கள் பதிவிறக்கங்களில் சேமிக்கப்படும்.";
-NSPhotoLibraryAddUsageDescription = "நீங்கள் பெறும் படங்களையும் வீடியோக்களையும் Photos இல் சேமிக்கும்.";
+NSPhotoLibraryAddUsageDescription = "நீங்கள் பெறும் படங்களையும் வீடியோக்களையும் Photos-இல் சேமிக்கும்.";
 NSCameraUsageDescription = "உங்கள் பிற சாதனங்கள் காட்டும் குறியீடுகளை ஸ்கேன் செய்யவும்.";
