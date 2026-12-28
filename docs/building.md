@@ -44,8 +44,9 @@ from it again. It also sets the signing team, whose account needs the app group
 
 ## Windows
 
-The app in `windows/` compiles on GitHub but has never been run, so expect to fix
-things.
+GitHub compiles the app in `windows/`, opens it and takes pictures of its pages
+(`windows/check-start.ps1`), but nobody has used it on a real PC yet. If it cannot
+start, it says why and keeps the reason in `%LOCALAPPDATA%\Hopdrop\error.txt`.
 On Windows, with the .NET 10 SDK and Rust:
 
     cargo build --release -p hopdrop-bridge
