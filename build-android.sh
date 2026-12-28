@@ -10,7 +10,7 @@ if [ ! -d "$ndk" ]; then
     exit 1
 fi
 
-bin="$ndk/toolchains/llvm/prebuilt/darwin-x86_64/bin"
+bin="$(ls -d "$ndk"/toolchains/llvm/prebuilt/*/bin | head -1)"
 export CC_aarch64_linux_android="$bin/aarch64-linux-android24-clang"
 export AR_aarch64_linux_android="$bin/llvm-ar"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"
@@ -20,7 +20,7 @@ export CC_armv7_linux_androideabi="$bin/armv7a-linux-androideabi24-clang"
 export AR_armv7_linux_androideabi="$bin/llvm-ar"
 export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$CC_armv7_linux_androideabi"
 
-cargo build --release -p hopdrop-bridge \
+cargo build --locked --release -p hopdrop-bridge \
     --target aarch64-linux-android --target armv7-linux-androideabi
 out=android/app/src/main/jniLibs
 mkdir -p "$out/arm64-v8a" "$out/armeabi-v7a"
