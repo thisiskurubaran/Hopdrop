@@ -14,7 +14,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     environment:
-      name: github-pages
+      name: hopdrop
       url: ${{ steps.publish.outputs.page_url }}
     defaults:
       run:
