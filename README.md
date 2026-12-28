@@ -99,4 +99,5 @@ Report security problems privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## License
 
-[MIT](LICENSE)
+You can reuse this code, also in commercial projects: use it, change it, share it and
+sell it. Keep the copyright line and the [MIT license](LICENSE) with it.
