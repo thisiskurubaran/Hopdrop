@@ -45,7 +45,7 @@
 
 | Platform | Needs | Status |
 |---|---|---|
-| Android | Android 7 | [Download the APK of 0.1](https://github.com/thisiskurubaran/Hopdrop/releases/download/v0.1/Hopdrop-0.1-android.apk), or [join the test on Google Play](https://thisiskurubaran.github.io/Hopdrop/test/). The fixes of 0.1.1 follow |
+| Android | Android 7 | [Download the APK](https://github.com/thisiskurubaran/Hopdrop/releases/download/v0.1.1/Hopdrop-0.1.1-android.apk), or [join the test on Google Play](https://thisiskurubaran.github.io/Hopdrop/test/) |
 | iPhone and iPad | iOS or iPadOS 18 | Build from source |
 | Mac | macOS 15, Apple silicon | [Download the DMG](https://github.com/thisiskurubaran/Hopdrop/releases/download/v0.1.1/Hopdrop-0.1.1-mac.dmg). Not notarized yet, so [allow it once](https://support.apple.com/guide/mac-help/mh40616/mac) |
 | Windows | Windows 10 (1809), 64-bit | [Download the ZIP](https://github.com/thisiskurubaran/Hopdrop/releases/download/v0.1.1/Hopdrop-0.1.1-windows-x64.zip). Early version, not signed yet |

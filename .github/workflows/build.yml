@@ -45,3 +45,17 @@ jobs:
         with:
           name: hopdrop-windows-app
           path: out
+
+  android-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup update stable && rustup default stable
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi
+      # The NDK and Java that the app is built with. Both come with the machine.
+      - run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
+      - run: ./build-android.sh
+      - run: ./gradlew --no-daemon :app:assembleDebug
+        working-directory: android
