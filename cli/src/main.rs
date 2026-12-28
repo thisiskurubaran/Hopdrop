@@ -13,7 +13,7 @@ use hopdrop_core::{
 };
 
 #[derive(Parser)]
-#[command(name = "hopdrop", version = "0.1", about = "Send large files between your devices")]
+#[command(name = "hopdrop", version, about = "Send large files between your devices")]
 struct Cli {
     /// Never connect directly; go through a relay (for testing)
     #[arg(long, global = true, conflicts_with = "local_only")]
@@ -380,14 +380,14 @@ async fn listen(node: &Arc<Node>, folder: &Path, yes: bool) -> Result<()> {
                 println!("Declined.");
                 continue;
             }
-            Answer::All => node.answer_invite(invite.id, true).map(|from| (from, None)),
-            Answer::Some(picks) => node.accept_some(invite.id, picks)?.map(|(f, s)| (f, Some(s))),
+            Answer::All => node.answer_invite(invite.id, true),
+            Answer::Some(picks) => node.accept_some(invite.id, picks)?,
         };
         let Some((from, selection)) = accepted else {
             println!("The sender is no longer waiting.");
             continue;
         };
-        match with_progress(|p| node.receive_chosen(from, None, selection, folder, p)).await {
+        match with_progress(|p| node.receive_chosen(from, None, Some(selection), folder, p)).await {
             Ok(received) => report(received),
             Err(error) => println!("Not received: {error:#}"),
         }

@@ -17,8 +17,9 @@ use tokio::sync::{Semaphore, oneshot};
 use std::time::Instant;
 
 use crate::{
-    ALPN, Favorite, INVITE_FRAME, Identity, InviteReply, Pick, QUICK_STEP, Request, Selection, Store, Summary, clean_label,
-    nearby::{Nearby, known_kind}, read_frame, send::Outgoing, source::MAX_LISTED, write_frame,
+    ALPN, Favorite, INVITE_FRAME, Identity, InviteReply, Pick, QUICK_STEP, Request, Selection, Store, Summary, clean_label, shorten,
+    limits::{Origin, Strikes, is_local},
+    nearby::{Nearby, known_kind}, read_frame, send::Outgoing, source::{MAX_LISTED, title_of}, write_frame,
 };
 
 /// How long someone has to answer an invitation.
@@ -59,8 +60,12 @@ pub struct PinQuestion {
     pub wrong: bool,
 }
 
-/// Wrong PINs before everyone has to wait a minute.
+/// Wrong PINs before the first pause for whoever sent them.
 const WRONG_PINS: u32 = 5;
+/// Wrong PINs in an hour, from anywhere, before everyone new has to wait.
+const WRONG_PINS_AN_HOUR: usize = 60;
+/// A declined invitation brings a pause at once, others only if they repeat.
+const DECLINED: u32 = 3;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct InviteInfo {
@@ -81,17 +86,18 @@ pub struct Listed {
 }
 
 impl Listed {
-    /// Without characters that could disturb the screen.
+    /// Without characters that could disturb the screen or disguise the name.
     fn shown(&self) -> Self {
-        let path = self.path.chars().filter(|c| !c.is_control()).take(400).collect();
-        Self { path, size: self.size }
+        let path: Vec<_> = self.path.split('/').map(|part| shorten(part, 100)).collect();
+        Self { path: path.join("/"), size: self.size }
     }
 }
 
 struct Pending {
     info: InviteInfo,
     addr: EndpointAddr,
-    /// As sent. The copy in `info` is safe to show.
+    /// As sent. The copies in `info` are safe to show.
+    summary: Summary,
     files: Vec<Listed>,
     answer: oneshot::Sender<bool>,
 }
@@ -104,11 +110,15 @@ pub struct Node {
     listening: bool,
     pub(crate) nearby: Nearby,
     pub(crate) outgoing: Mutex<Vec<Arc<Outgoing>>>,
-    pub(crate) receiving_from: Mutex<Option<EndpointId>>,
+    /// And what was accepted, if it was an invitation.
+    pub(crate) receiving_from: Mutex<Option<(EndpointId, Option<Selection>)>>,
     pending: Mutex<Option<Pending>>,
     next_id: AtomicU64,
-    /// Wrong PINs since the time.
-    wrong_pins: Mutex<(u32, Instant)>,
+    wrong_pins: Strikes,
+    /// When all of them came.
+    all_wrong_pins: Mutex<Vec<Instant>>,
+    /// Invitations from strangers that led to nothing.
+    unwanted: Strikes,
     /// Held while the user is asked for a PIN, so that there is one question at a time.
     asking_pin: tokio::sync::Mutex<()>,
     pin_question: Mutex<Option<(PinQuestion, oneshot::Sender<Option<String>>)>>,
@@ -175,7 +185,9 @@ impl Node {
             receiving_from: Default::default(),
             pending: Default::default(),
             next_id: AtomicU64::new(1),
-            wrong_pins: Mutex::new((0, Instant::now())),
+            wrong_pins: Strikes::new(WRONG_PINS, Duration::from_secs(60)),
+            all_wrong_pins: Default::default(),
+            unwanted: Strikes::new(DECLINED, Duration::from_secs(30)),
             asking_pin: Default::default(),
             pin_question: Default::default(),
         });
@@ -239,8 +251,9 @@ impl Node {
                 self.take_invite(&connection, &mut tx, device, addr, summary, files, pin).await
             }
             Request::Who => {
-                // Anyone on the network can ask, so a hidden device stays nameless.
-                let me = if self.listening {
+                // Anyone who has our ID can ask, so a hidden device stays nameless,
+                // and so does every other to those who are far away.
+                let me = if self.listening && self.may_know_us(&connection).await {
                     Identity { device: self.device_name(), kind: self.kind(), model: self.model(), listening: true }
                 } else {
                     Identity::default()
@@ -252,6 +265,27 @@ impl Node {
         // Let the last message arrive; the dialing side closes the connection.
         let _ = tokio::time::timeout(Duration::from_secs(3), connection.closed()).await;
         result
+    }
+
+    /// Whether the other device is on the same network, or the user knows it.
+    async fn may_know_us(&self, connection: &Connection) -> bool {
+        let peer = connection.remote_id();
+        if self.store.is_known(peer) || self.nearby.addr(peer).is_some() {
+            return true;
+        }
+        // Even a device next to us may start through a relay.
+        for _ in 0..30 {
+            let own = self.endpoint.addr();
+            let near = connection.paths().iter().any(|path| match path.remote_addr() {
+                TransportAddr::Ip(addr) => is_local(addr.ip(), own.ip_addrs().map(|a| a.ip())),
+                _ => false,
+            });
+            if near {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        false
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -268,15 +302,28 @@ impl Node {
         let peer = connection.remote_id();
         ensure!(addr.id == peer, "an invitation must point back to its sender");
         ensure!(files.len() <= MAX_LISTED, "an invitation with too many files");
-        if *self.receiving_from.lock().unwrap() == Some(peer) {
+        // The title is what people read, so it has to fit the list.
+        let honest = files.is_empty()
+            || files.len() as u64 == summary.files
+                && files.iter().try_fold(0u64, |sum, f| sum.checked_add(f.size)) == Some(summary.size)
+                && title_of(files.iter().map(|f| f.path.as_str())) == summary.title;
+        ensure!(honest, "an invitation that contradicts itself");
+        let again = self.receiving_from.lock().unwrap().as_ref().is_some_and(|(from, accepted)| {
+            *from == peer && accepted.as_ref().is_none_or(|a| a.is_of(&summary, &files))
+        });
+        if again {
             // The sender restarted; our receive loop is already retrying.
             let reply = InviteReply { accepted: true, needs_pin: false, reason: String::new() };
             return write_frame(tx, &reply).await;
         }
         let no = |needs_pin, reason: &str| InviteReply { accepted: false, needs_pin, reason: reason.into() };
-        if self.listening && let Some(reply) = self.check_pin(peer, pin.as_deref()) {
-            let reason = if reply { "This device needs a PIN." } else { "Too many wrong PINs. Try again in a minute." };
+        let (stranger, origin) = (!self.store.is_known(peer), Origin::of(connection));
+        if self.listening && let Some(reply) = self.check_pin(peer, origin, pin.as_deref()) {
+            let reason = if reply { "This device needs a PIN." } else { "Too many wrong PINs. Try again later." };
             return write_frame(tx, &no(reply, reason)).await;
+        }
+        if self.listening && stranger && self.unwanted.paused(origin) {
+            return write_frame(tx, &no(false, "The other device declined.")).await;
         }
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (answer, answered) = oneshot::channel();
@@ -292,10 +339,10 @@ impl Node {
                     peer: clean_label(&device),
                     peer_id: peer.to_string(),
                     paired: self.store.is_trusted(peer),
-                    summary: Summary { title: clean_label(&summary.title), ..summary },
+                    summary: Summary { title: clean_label(&summary.title), ..summary.clone() },
                     files: files.iter().map(Listed::shown).collect(),
                 };
-                *pending = Some(Pending { info, addr, files, answer });
+                *pending = Some(Pending { info, addr, summary, files, answer });
                 None
             }
         };
@@ -303,10 +350,18 @@ impl Node {
             return write_frame(tx, &no(false, reason)).await;
         }
         let accepted = tokio::select! {
-            answer = answered => answer.unwrap_or(false),
-            _ = tokio::time::sleep(ANSWER_TIME) => false,
-            _ = connection.closed() => false,
+            answer = answered => answer.ok(),
+            _ = tokio::time::sleep(ANSWER_TIME) => None,
+            _ = connection.closed() => None,
         };
+        if stranger {
+            match accepted {
+                Some(true) => self.unwanted.forgive(origin),
+                Some(false) => self.unwanted.add(origin, DECLINED),
+                None => self.unwanted.add(origin, 1),
+            }
+        }
+        let accepted = accepted.unwrap_or(false);
         self.pending.lock().unwrap().take_if(|p| p.info.id == id);
         let reason = if accepted { "" } else { "The other device declined." };
         write_frame(tx, &InviteReply { accepted, needs_pin: false, reason: reason.into() }).await
@@ -314,21 +369,21 @@ impl Node {
 
     /// `None` if the sender may go on, otherwise whether another try is allowed.
     /// Devices the user already knows need no PIN.
-    fn check_pin(&self, peer: EndpointId, given: Option<&str>) -> Option<bool> {
+    fn check_pin(&self, peer: EndpointId, from: Origin, given: Option<&str>) -> Option<bool> {
         let wanted = self.store.settings().pin.filter(|_| !self.store.is_known(peer))?;
         let Some(given) = given else { return Some(true) };
-        let mut wrong = self.wrong_pins.lock().unwrap();
-        if wrong.1.elapsed() > Duration::from_secs(60) {
-            *wrong = (0, Instant::now());
-        }
-        if wrong.0 >= WRONG_PINS {
+        let mut all = self.all_wrong_pins.lock().unwrap();
+        all.retain(|at| at.elapsed() < Duration::from_secs(60 * 60));
+        if self.wrong_pins.paused(from) || all.len() >= WRONG_PINS_AN_HOUR {
             return Some(false);
         }
         // blake3's Hash comparison is constant time.
         if blake3::hash(given.trim().as_bytes()) == blake3::hash(wanted.as_bytes()) {
+            self.wrong_pins.forgive(from);
             return None;
         }
-        wrong.0 += 1;
+        self.wrong_pins.add(from, 1);
+        all.push(Instant::now());
         Some(true)
     }
 
@@ -365,11 +420,13 @@ impl Node {
         self.pending.lock().unwrap().as_ref().map(|p| p.info.clone())
     }
 
-    /// Answer an invitation. When accepted, returns where to receive from.
-    pub fn answer_invite(&self, id: u64, accept: bool) -> Option<EndpointAddr> {
+    /// Answer an invitation. When accepted, returns where to receive from, and
+    /// what: the sender must not offer anything else then.
+    pub fn answer_invite(&self, id: u64, accept: bool) -> Option<(EndpointAddr, Selection)> {
         let pending = self.pending.lock().unwrap().take_if(|p| p.info.id == id)?;
         let delivered = pending.answer.send(accept).is_ok();
-        (accept && delivered).then_some(pending.addr)
+        let accepted = Selection::all(&pending.summary, &pending.files);
+        (accept && delivered).then_some((pending.addr, accepted))
     }
 
     /// Accept an invitation, but only for some of its files.
@@ -383,9 +440,9 @@ impl Node {
             let Some(pending) = pending.as_ref().filter(|p| p.info.id == id) else {
                 return Ok(None);
             };
-            Selection::new(picks, &pending.files)?
+            Selection::some(picks, &pending.summary, &pending.files)?
         };
-        Ok(self.answer_invite(id, true).map(|from| (from, selection)))
+        Ok(self.answer_invite(id, true).map(|(from, _)| (from, selection)))
     }
 
     pub(crate) async fn dial(

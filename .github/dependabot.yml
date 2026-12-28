@@ -1,0 +1,23 @@
+# Suggests updates once a month, each kind in one pull request. Nothing merges by itself.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { all: { patterns: ["*"] } }
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: monthly }
+    groups: { all: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: /site
+    schedule: { interval: monthly }
+    groups: { all: { patterns: ["*"] } }
+  - package-ecosystem: gradle
+    directory: /android
+    schedule: { interval: monthly }
+    groups: { all: { patterns: ["*"] } }
+  - package-ecosystem: nuget
+    directory: /windows/Hopdrop
+    schedule: { interval: monthly }
+    groups: { all: { patterns: ["*"] } }

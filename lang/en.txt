@@ -307,7 +307,7 @@ The other device declined.
 The other device is busy with another transfer.
 The other device needs a PIN.
 This device needs a PIN.
-Too many wrong PINs. Try again in a minute.
+Too many wrong PINs. Try again later.
 This device is not allowed, or the code was already used.
 The sender is no longer waiting.
 That device is not receiving right now.
@@ -341,6 +341,7 @@ choose at least one file
 cannot send a whole disk
 that file could not be opened
 cannot save the file
+not enough free space
 this is not a Hopdrop code
 the Hopdrop code is damaged
 that is not Hopdrop

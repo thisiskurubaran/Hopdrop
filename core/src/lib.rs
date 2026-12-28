@@ -15,6 +15,7 @@ mod gate;
 mod hello;
 mod history;
 mod inbox;
+mod limits;
 mod nearby;
 mod networks;
 mod node;
@@ -23,6 +24,7 @@ mod send;
 mod source;
 mod stage;
 mod store;
+mod system;
 #[cfg(test)]
 mod tests;
 mod tls;
@@ -57,6 +59,8 @@ pub use words::Language;
 
 const ALPN: &[u8] = b"hopdrop/3";
 const CHUNK: usize = 1024 * 1024;
+/// How a sender closes the connection when the user stops it.
+const STOPPED: u32 = 2;
 const SMALL_FRAME: usize = 64 * 1024;
 /// Room for the file names in an invitation.
 const INVITE_FRAME: usize = 256 * 1024;
@@ -261,8 +265,28 @@ fn route(connection: &Connection) -> String {
     String::new()
 }
 
-/// Names come from the other device, so drop terminal control characters.
+/// Whether a character shows nothing itself, but can disturb the screen or make a
+/// name look like another one: "photo<U+202E>gpj.exe" reads as "photoexe.jpg".
+/// Joiners stay, because several scripts and emoji need them.
+fn is_hidden(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}' | '\u{200e}' | '\u{200f}'
+            | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{fff9}'..='\u{fffb}')
+}
+
+/// Names come from the other device. Keeps the end of long ones, because that says
+/// what kind of file it is, and does not let spaces push it out of sight.
+fn shorten(name: &str, most: usize) -> String {
+    let name: String = name.chars().filter(|c| !is_hidden(*c)).collect();
+    let name: Vec<char> = name.split_whitespace().collect::<Vec<_>>().join(" ").chars().collect();
+    if name.len() <= most {
+        return name.into_iter().collect();
+    }
+    let (start, end) = (&name[..most - 25], &name[name.len() - 24..]);
+    start.iter().chain(&['…']).chain(end).collect()
+}
+
 fn clean_label(name: &str) -> String {
-    let name: String = name.chars().filter(|c| !c.is_control()).take(80).collect();
-    if name.trim().is_empty() { "Unnamed device".into() } else { name.trim().into() }
+    let name = shorten(name, 80);
+    if name.is_empty() { "Unnamed device".into() } else { name }
 }

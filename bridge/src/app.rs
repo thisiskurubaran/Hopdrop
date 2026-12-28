@@ -228,8 +228,8 @@ pub fn run(command: &str) -> Result<Value> {
         }
         Command::Answer { id, accept, picks } => {
             let accepted = match picks {
-                Some(picks) if accept => node.accept_some(id, picks)?.map(|(a, s)| (a, Some(s))),
-                _ => node.answer_invite(id, accept).map(|from| (from, None)),
+                Some(picks) if accept => node.accept_some(id, picks)?,
+                _ => node.answer_invite(id, accept),
             };
             match accepted {
                 Some((from, selection)) => app.receive(node, from, selection),
@@ -336,8 +336,8 @@ fn accept_known() {
         let app = APP.get().expect("started before this thread");
         let node = app.node.lock().unwrap().clone();
         let Some(invite) = node.pending_invite().filter(|i| app.takes(&node, i)) else { continue };
-        if let Some(from) = node.answer_invite(invite.id, true) {
-            app.receive(node, from, None);
+        if let Some((from, accepted)) = node.answer_invite(invite.id, true) {
+            app.receive(node, from, accepted);
         }
     }
 }
@@ -455,10 +455,10 @@ impl App {
         known.as_ref().map(|(_, ip)| ip.clone()).unwrap_or_default()
     }
 
-    fn receive(&'static self, node: Arc<Node>, from: EndpointAddr, selection: Option<Selection>) {
+    fn receive(&'static self, node: Arc<Node>, from: EndpointAddr, accepted: Selection) {
         self.begin(move |progress, _| async move {
             let folder = self.folder(&node);
-            node.receive_chosen(from, None, selection, &folder, progress).await?;
+            node.receive_chosen(from, None, Some(accepted), &folder, progress).await?;
             Ok(())
         });
     }

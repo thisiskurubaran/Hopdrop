@@ -89,8 +89,8 @@ async fn an_app_can_do_everything() {
         tokio::time::sleep(Duration::from_millis(50)).await;
     };
     assert_eq!((invite.peer.as_str(), invite.paired), ("App", true));
-    let from = other.answer_invite(invite.id, true).unwrap();
-    other.receive(from, None, &at("out"), Shared::default()).await.unwrap();
+    let (from, accepted) = other.answer_invite(invite.id, true).unwrap();
+    other.receive_chosen(from, None, Some(accepted), &at("out"), Shared::default()).await.unwrap();
     until("sending", done).await;
     assert_eq!(std::fs::read(at("out/Trip/a.bin")).unwrap(), content);
     assert_eq!(std::fs::read(at("out/big.bin")).unwrap(), content);
@@ -109,8 +109,8 @@ async fn an_app_can_do_everything() {
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
         };
-        let from = node.answer_invite(invite.id, true).unwrap();
-        node.receive(from, None, &at(folder), Shared::default()).await.unwrap();
+        let (from, accepted) = node.answer_invite(invite.id, true).unwrap();
+        node.receive_chosen(from, None, Some(accepted), &at(folder), Shared::default()).await.unwrap();
         assert_eq!(std::fs::read(at(folder).join("big.bin")).unwrap(), content);
         assert_eq!(std::fs::read(at(folder).join("Message.txt")).unwrap(), b"a note");
     }
