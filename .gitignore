@@ -15,3 +15,8 @@ android/.idea/
 # Signing keys stay private.
 *.jks
 *.keystore
+# Instagram posts, videos and their source stay on this computer.
+/instagram/
+# So do the videos for the stores and the LinkedIn posts.
+/store/*.mp4
+/store/linkedin-*
