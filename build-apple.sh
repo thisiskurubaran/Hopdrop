@@ -1,12 +1,17 @@
 #!/bin/sh
 # Build the app for the Mac, or with "sim" for the iPhone and iPad simulators. "phone"
 # prepares the project for a real iPhone or iPad, which Xcode then signs and installs.
+# "dmg" builds the Mac app and packs it for other people.
 # Needs Xcode, and xcodegen (brew install xcodegen).
 set -eu
 cd "$(dirname "$0")"
 
 case "${1:-mac}" in
-mac)
+mac|dmg)
+    # The app for other people should not name the folders of this Mac.
+    if [ "${1:-mac}" = dmg ]; then
+        export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$PWD=/hopdrop"
+    fi
     MACOSX_DEPLOYMENT_TARGET=15.0 cargo build --release -p hopdrop-bridge
     # Otherwise the linker prefers the shared library, which the app lacks.
     rm -f target/release/libhopdrop.dylib
@@ -22,19 +27,35 @@ phone)
     echo "Now open apple/Hopdrop.xcodeproj, pick Hopdrop and your iPhone or iPad, and press Run."
     exit ;;
 *)
-    echo "usage: $0 [mac|sim|phone]" >&2
+    echo "usage: $0 [mac|dmg|sim|phone]" >&2
     exit 2 ;;
 esac
+
+# Nobody should attach a debugger to the app that other people get.
+debuggable=YES
+[ "${1:-mac}" != dmg ] || debuggable=NO
 
 cd apple
 xcodegen --quiet
 xcodebuild -project Hopdrop.xcodeproj -scheme Hopdrop -configuration Release \
-    -destination "$destination" -derivedDataPath build -quiet build
-if [ "${1:-mac}" = mac ]; then
+    -destination "$destination" -derivedDataPath build -quiet \
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS="$debuggable" build
+if [ "${1:-mac}" != sim ]; then
     mkdir -p ../apps
     rm -rf ../apps/Hopdrop.app
     ditto build/Build/Products/Release/Hopdrop.app ../apps/Hopdrop.app
     echo "Built apps/Hopdrop.app"
+    if [ "${1:-mac}" = dmg ]; then
+        version=$(plutil -extract CFBundleShortVersionString raw ../apps/Hopdrop.app/Contents/Info.plist)
+        image="../apps/Hopdrop-$version-mac.dmg"
+        folder=$(mktemp -d)
+        chmod 755 "$folder"
+        ditto ../apps/Hopdrop.app "$folder/Hopdrop.app"
+        ln -s /Applications "$folder/Applications"
+        hdiutil create -quiet -ov -volname Hopdrop -srcfolder "$folder" -fs APFS -format ULFO "$image"
+        rm -r "$folder"
+        echo "Built ${image#../}"
+    fi
 else
     echo "Built apple/build/Build/Products/Release-iphonesimulator/Hopdrop.app"
 fi

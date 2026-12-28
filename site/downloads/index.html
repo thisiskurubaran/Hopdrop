@@ -13,7 +13,7 @@
     <main id="main" class="get">
       <div class="paper-head">
         <h1>Downloads</h1>
-        <p>Version 0.1 is planned for Google Play and the App Store in <!--store-date-->. Android and Windows files are ready now. For the other systems, you can build it from the source.</p>
+        <p>Version 0.1 is planned for Google Play and the App Store in <!--store-date-->. Files for Android, Mac and Windows are ready now. For the other systems, you can build it from the source.</p>
       </div>
       <ul class="get-list">
         <li id="android">
@@ -65,8 +65,9 @@ rustup target add aarch64-apple-ios
             <p>Apple silicon, macOS 15 or later</p>
           </div>
           <div>
-            <p class="state">No ready-made download yet</p>
-            <p>It works, and keeps receiving from the menu bar, but you build it yourself for now. It isn’t notarized, so other Macs warn before opening it.</p>
+            <a class="button" href="https://github.com/thisiskurubaran/Hopdrop/releases/download/v0.1/Hopdrop-0.1-mac.dmg">Download for Mac (DMG)</a>
+            <p>12 MB. Drag Hopdrop to Applications. It keeps receiving from the menu bar.</p>
+            <p>Apple hasn’t checked this version, so the Mac blocks it the first time. If you trust it, open System Settings, then Privacy &amp; Security, and choose <a href="https://support.apple.com/guide/mac-help/mh40616/mac">Open Anyway</a>. <a href="https://github.com/thisiskurubaran/Hopdrop/releases/tag/v0.1">Notes and checksums</a></p>
             <details>
               <summary>Build it yourself</summary>
               <pre tabindex="0">git clone https://github.com/thisiskurubaran/Hopdrop.git
