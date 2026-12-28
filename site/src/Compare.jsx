@@ -6,7 +6,7 @@ const FEATURES = [
   ["Between different networks", "Yes, with a code or a paired device", "No, same local network only", "h"],
   ["After a dropped connection", "Carries on where it stopped", "Can’t carry on yet", "h"],
   ["App stores", "Coming soon", "Apple, Google Play, F-Droid and more", "l"],
-  ["Windows and Linux", "Windows not run yet, Linux command line only", "Full apps for both", "l"],
+  ["Windows and Linux", "Early Windows app, Linux command line only", "Full apps for both", "l"],
   ["Oldest iPhone and Mac systems", "iOS 18, macOS 15", "iOS 13, macOS 11", "l"],
   ["Languages", "33", "More than 50", "l"],
   ["Track record", "Version 0.1, new", "Years of everyday use", "l"],

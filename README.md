@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/thisiskurubaran/Hopdrop/actions/workflows/build.yml"><img src="https://github.com/thisiskurubaran/Hopdrop/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status"></a>
-  <img src="https://img.shields.io/badge/version-0.1-2746E8" alt="Version 0.1">
+  <a href="https://github.com/thisiskurubaran/Hopdrop/releases"><img src="https://img.shields.io/badge/release-0.1-2746E8" alt="Release 0.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2746E8" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/core-Rust-10163A?logo=rust&logoColor=white" alt="Core written in Rust">
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-FFC53D" alt="Pull requests welcome"></a>
@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="https://thisiskurubaran.github.io/Hopdrop/">Website</a> ·
+  <a href="https://github.com/thisiskurubaran/Hopdrop/releases">Downloads</a> ·
   <a href="docs/usage.md">Usage</a> ·
   <a href="docs/building.md">Building</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
@@ -44,10 +45,10 @@
 
 | Platform | Needs | Status |
 |---|---|---|
-| Android | Android 7 | Closed test on Google Play: [how to join](https://thisiskurubaran.github.io/Hopdrop/test/) |
+| Android | Android 7 | [Download the APK](https://github.com/thisiskurubaran/Hopdrop/releases/download/v0.1/Hopdrop-0.1-android.apk), or [join the test on Google Play](https://thisiskurubaran.github.io/Hopdrop/test/) |
 | iPhone and iPad | iOS or iPadOS 18 | Build from source |
 | Mac | macOS 15, Apple silicon | Build from source |
-| Windows | Windows 10 (1809) | Compiles, but not tried on a real PC yet |
+| Windows | Windows 10 (1809), 64-bit | [Download the ZIP](https://github.com/thisiskurubaran/Hopdrop/releases/download/v0.1/Hopdrop-0.1-windows-x64.zip). Early version, not signed yet |
 | Command line | macOS, Linux or Windows | Build from source |
 
 ## Quick start
