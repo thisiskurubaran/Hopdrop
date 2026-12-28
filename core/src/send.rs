@@ -12,9 +12,10 @@ use iroh::{
     endpoint::{Connection, RecvStream, SendStream},
 };
 use tokio::{sync::mpsc, task::block_in_place};
+use tokio_util::sync::CancellationToken;
 
 use crate::{
-    CHUNK, Done, InviteReply, LARGE_FRAME, Node, Offered, Reply, Request, SLOW_STEP, SMALL_FRAME,
+    CHUNK, Done, InviteReply, LARGE_FRAME, Node, Offered, Reply, Request, SLOW_STEP, SMALL_FRAME, STOPPED,
     Shared, State, Want, clean_label, fatal, node::ANSWER_TIME, read_frame, route,
     source::read_at, write_frame,
 };
@@ -44,14 +45,27 @@ pub(crate) struct Outgoing {
     progress: Shared,
     active: AtomicUsize,
     last_active: Mutex<Instant>,
+    received: Mutex<bool>,
     finished: mpsc::UnboundedSender<Result<()>>,
+    /// Ends running transfers too.
+    stopped: CancellationToken,
 }
 
 /// Withdraws the offer when sending ends, including when it is cancelled.
 struct Withdraw<'a>(&'a Node, Arc<Outgoing>);
 
+impl Withdraw<'_> {
+    /// It was received. Others who are still fetching it may finish.
+    fn received(&self, result: &Result<()>) {
+        *self.1.received.lock().unwrap() = result.is_ok();
+    }
+}
+
 impl Drop for Withdraw<'_> {
     fn drop(&mut self) {
+        if !*self.1.received.lock().unwrap() {
+            self.1.stopped.cancel();
+        }
         self.0.outgoing.lock().unwrap().retain(|o| !Arc::ptr_eq(o, &self.1));
     }
 }
@@ -59,8 +73,9 @@ impl Drop for Withdraw<'_> {
 impl Node {
     /// Offer files until one device has received and verified all of them.
     pub async fn serve(&self, offered: Offered, to: Audience, progress: Shared) -> Result<()> {
-        let (_withdraw, mut finished) = self.offer(offered, to, &progress)?;
+        let (withdraw, mut finished) = self.offer(offered, to, &progress)?;
         let result = finished.recv().await.context("sending stopped")?;
+        withdraw.received(&result);
         conclude(&progress, result)
     }
 
@@ -93,7 +108,9 @@ impl Node {
                 }
             }
         };
-        conclude(&progress, served.await)
+        let result = served.await;
+        withdraw.received(&result);
+        conclude(&progress, result)
     }
 
     /// Send the same thing to several devices at once. Each one accepts or
@@ -182,7 +199,9 @@ impl Node {
             progress: progress.clone(),
             active: AtomicUsize::new(0),
             last_active: Mutex::new(Instant::now()),
+            received: Mutex::new(false),
             finished: sender,
+            stopped: CancellationToken::new(),
         });
         let mut offers = self.outgoing.lock().unwrap();
         // Several offers may be open, but only one for each audience.
@@ -267,7 +286,16 @@ impl Node {
         }
 
         outgoing.active.fetch_add(1, Ordering::SeqCst);
-        let result = outgoing.transfer(connection, tx, rx, &self.device_name(), device).await;
+        let own_name = self.device_name();
+        let result = tokio::select! {
+            biased;
+            _ = outgoing.stopped.cancelled() => {
+                // Says so, or the other device would keep trying.
+                connection.close(STOPPED.into(), b"stopped");
+                Err(fatal("sending stopped"))
+            }
+            result = outgoing.transfer(connection, tx, rx, &own_name, device) => result,
+        };
         *outgoing.last_active.lock().unwrap() = Instant::now();
         let others = outgoing.active.fetch_sub(1, Ordering::SeqCst) - 1;
         match result {

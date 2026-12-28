@@ -4,12 +4,12 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail, ensure};
-use iroh::EndpointAddr;
+use iroh::{EndpointAddr, endpoint::{Connection, ConnectionError, RecvStream, SendStream}};
 use serde::Deserialize;
 use tokio::task::block_in_place;
 
 use crate::{
-    CHUNK, Done, Fatal, Item, LARGE_FRAME, Listed, Node, QUICK_STEP, Reply, Request, Shared, State, Ticket, Want,
+    CHUNK, Done, Fatal, Item, LARGE_FRAME, Listed, Node, QUICK_STEP, Reply, Request, STOPPED, Shared, State, Summary, Ticket, Want,
     clean_label, fatal, read_frame, route,
     source::{self, MAX_FILES, MAX_TEXT},
     stage::{self, Stage},
@@ -35,29 +35,45 @@ pub struct Pick {
     pub name: Option<String>,
 }
 
-/// Which files to receive, and under what names.
+/// What was accepted: an invitation, or only some of its files, and under what names.
 #[derive(Debug, Clone)]
 pub struct Selection {
-    picks: Vec<Pick>,
-    /// What we chose from, to notice if the sender offers something else.
+    /// Everything if there are none.
+    picks: Option<Vec<Pick>>,
+    /// What we were asked about, to notice if the sender offers something else.
+    summary: Summary,
     listed: Vec<Listed>,
 }
 
 impl Selection {
-    pub(crate) fn new(mut picks: Vec<Pick>, listed: &[Listed]) -> Result<Self> {
+    pub(crate) fn all(summary: &Summary, listed: &[Listed]) -> Self {
+        Self { picks: None, summary: summary.clone(), listed: listed.to_vec() }
+    }
+
+    pub(crate) fn is_of(&self, summary: &Summary, listed: &[Listed]) -> bool {
+        self.summary == *summary && self.listed == listed
+    }
+
+    pub(crate) fn some(mut picks: Vec<Pick>, summary: &Summary, listed: &[Listed]) -> Result<Self> {
         picks.sort_by_key(|p| p.index);
         picks.dedup_by_key(|p| p.index);
         ensure!(!picks.is_empty(), "choose at least one file");
         ensure!(picks.iter().all(|p| p.index < listed.len()), "that file is not in the list");
-        Ok(Self { picks, listed: listed.to_vec() })
+        Ok(Self { picks: Some(picks), ..Self::all(summary, listed) })
     }
 
     /// The chosen items under their new names, with their place in the offer.
-    fn apply(&self, items: &[Item]) -> Result<(Vec<usize>, Vec<Item>)> {
-        let same = items.len() == self.listed.len()
-            && items.iter().zip(&self.listed).all(|(i, l)| i.path == l.path && i.size == l.size);
+    fn apply(&self, items: Vec<Item>, is_text: bool) -> Result<(Vec<usize>, Vec<Item>)> {
+        // Long lists do not fit into an invitation. Then we only know the summary.
+        let same = (self.listed.is_empty() || items.len() == self.listed.len())
+            && items.iter().zip(&self.listed).all(|(i, l)| i.path == l.path && i.size == l.size)
+            && items.len() as u64 == self.summary.files
+            && items.iter().try_fold(0u64, |sum, i| sum.checked_add(i.size)) == Some(self.summary.size)
+            && source::title(&items, is_text) == self.summary.title
+            && is_text == self.summary.is_text;
         ensure!(same, fatal("the sender now offers something else"));
-        let chosen = self.picks.iter().map(|pick| {
+        let Some(picks) = &self.picks else { return Ok(((0..items.len()).collect(), items)) };
+        let chosen = picks.iter().map(|pick| {
             let mut item = items[pick.index].clone();
             let name = pick.name.as_deref().map(str::trim).filter(|n| !n.is_empty());
             if let Some(name) = name {
@@ -94,7 +110,7 @@ impl Node {
         self.receive_chosen(from, secret, None, folder, progress).await
     }
 
-    /// The same, but only for the files that were accepted.
+    /// The same, but only for what was accepted.
     pub async fn receive_chosen(
         &self,
         from: EndpointAddr,
@@ -106,7 +122,7 @@ impl Node {
         {
             let mut current = self.receiving_from.lock().unwrap();
             ensure!(current.is_none(), "something else is already being received");
-            *current = Some(from.id);
+            *current = Some((from.id, selection.clone()));
         }
         let _receiving = Receiving(self);
         progress.update(|p| p.state = State::Connecting);
@@ -197,7 +213,29 @@ impl Node {
         progress: &Shared,
         stage: &mut Option<Stage>,
     ) -> Result<Option<Received>> {
-        let (connection, mut tx, mut rx) = self.dial(from.clone()).await?;
+        let (connection, tx, rx) = self.dial(from.clone()).await?;
+        let fetched = self.fetch_over(&connection, tx, rx, from, secret, selection, folder, progress, stage).await;
+        match connection.close_reason() {
+            Some(ConnectionError::ApplicationClosed(close)) if fetched.is_err() && close.error_code == STOPPED.into() => {
+                Err(fatal("the sender stopped early"))
+            }
+            _ => fetched,
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn fetch_over(
+        &self,
+        connection: &Connection,
+        mut tx: SendStream,
+        mut rx: RecvStream,
+        from: &EndpointAddr,
+        secret: Option<[u8; 16]>,
+        selection: Option<&Selection>,
+        folder: &Path,
+        progress: &Shared,
+        stage: &mut Option<Stage>,
+    ) -> Result<Option<Received>> {
         let device = self.device_name();
         write_frame(&mut tx, &Request::Fetch { secret, device }).await?;
         let (device, items, text, pair) = match read_frame(&mut rx, LARGE_FRAME, QUICK_STEP).await?
@@ -209,13 +247,14 @@ impl Node {
         ensure!(items.len() <= MAX_FILES, fatal("the sender listed too many files"));
         let offered = items.len();
         let (places, items) = match selection {
-            Some(selection) => selection.apply(&items)?,
+            Some(selection) => selection.apply(items, text.is_some())?,
             None => ((0..offered).collect(), items),
         };
         let total = items.iter().try_fold(0u64, |sum, i| sum.checked_add(i.size));
         let total = total.context(Fatal("the sender listed impossible sizes".into()))?;
-        // Accepting one invitation does not pair; scanning a code does.
-        if pair {
+        // Accepting one invitation does not pair; scanning a code does. The sender
+        // must not be the one to decide that.
+        if pair && (secret.is_some() || self.store.is_trusted(from.id)) {
             self.store.trust(from.id, &device, Some(from.clone()))?;
         }
 
@@ -258,7 +297,7 @@ impl Node {
                     fetched = true;
                     progress.update(|p| {
                         p.bytes += chunk.len() as u64;
-                        p.route = route(&connection);
+                        p.route = route(connection);
                     });
                 }
                 if fetched {

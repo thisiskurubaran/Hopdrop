@@ -10,7 +10,13 @@
   that they can be found by address where multicast is blocked. The ID is only a
   hint: the device must still prove it.
 - A code holds the sender's address and a random secret that admits one device.
-  Accepting an invitation from an unpaired device does not pair with it.
+  Accepting an invitation from an unpaired device does not pair with it, whatever
+  that device says.
+- The receiver remembers the invitation that was accepted, and refuses an offer with
+  other names, sizes or a different number of files.
+- Wrong PINs and unwanted invitations from strangers are counted by network address,
+  because new device IDs cost nothing. Each pause is twice as long as the last.
+- Only devices on the same network, and those the user knows, learn a device's name.
 
 ## Where things are
 

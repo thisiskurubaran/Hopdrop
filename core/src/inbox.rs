@@ -17,6 +17,7 @@ use crate::{
     Item, Listed, Node, Progress, Shared, clean_label, new_secret,
     source::{self, MAX_FILES, MAX_TEXT},
     stage::{move_all, plan_paths},
+    system::ensure_room,
 };
 
 /// Batches that nobody continues are thrown away after this.
@@ -179,6 +180,9 @@ impl Inbox {
         let mut batches = self.batches.lock().unwrap();
         batches.retain(|_, b| b.slots.iter().any(|s| s.busy) || b.last_active.elapsed() < ABANDONED_AFTER);
         ensure!(batches.len() < MAX_BATCHES, "too many deliveries at once");
+        // The others have announced files that are still to come.
+        let slots = batches.values().flat_map(|b| &b.slots).chain(&batch.slots);
+        ensure_room(&self.folder, slots.fold(0, |sum, s| sum.saturating_add(s.size.saturating_sub(s.bytes))))?;
         fs::create_dir_all(&dir).with_context(|| format!("cannot write to {}", self.folder.display()))?;
         batches.insert(key.clone(), batch);
         Ok(key)

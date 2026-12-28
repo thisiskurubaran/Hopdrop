@@ -2,7 +2,9 @@
 
 ## Report a problem
 
-Please don't open a public issue. Write to thisiskurubaran@gmail.com with:
+Please don't open a public issue. Report it privately under
+[Security](https://github.com/thisiskurubaran/Hopdrop/security/advisories/new), or write to
+thisiskurubaran@gmail.com, with:
 
 - what an attacker could do,
 - the steps to reproduce it,
@@ -13,7 +15,7 @@ publish the details. If you like, you will be named in the changelog.
 
 ## Versions
 
-Only the newest version gets fixes. Today that is 0.1.
+Only the newest version gets fixes. Today that is 0.1.1.
 
 ## What to expect
 
@@ -21,6 +23,10 @@ Only the newest version gets fixes. Today that is 0.1.
   cannot read what passes through them.
 - Every file sent between Hopdrop apps is checked against its BLAKE3 hash.
 - A nearby device can call itself anything. Pair by code when that matters.
+- A paired device stays paired until you remove it. Until then it can also take what
+  you offer with a code to someone else.
+- Received programs are marked on Mac and Windows, so that the system can warn before
+  opening them.
 - Web links are plain HTTP unless "Encrypt" is on. Others on the network could then
   read the PIN and the files.
 - Hopdrop's security has not been reviewed by an outside expert.

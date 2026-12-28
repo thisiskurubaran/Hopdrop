@@ -1,8 +1,6 @@
-# Known limits of 0.1
+# Known limits of 0.1.1
 
 - The translations were made by an AI and no native speaker has checked them.
-- "Stop" ends a transfer on the screen, but one that is already sending can run on
-  until it is done. A fix is planned.
 - The automatic tests for iPhone and iPad run in the simulator.
 - The Linux and Windows command lines are built and tested on GitHub
   (`.github/workflows/build.yml`), but have not been tried by hand.

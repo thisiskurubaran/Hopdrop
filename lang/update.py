@@ -22,7 +22,7 @@ Received files are saved in Downloads.
 Saves pictures and videos you receive to Photos.
 Scan codes shown by your other devices.
 The other device declined.|The other device is busy with another transfer.|The other device needs a PIN.|This device needs a PIN.
-Too many wrong PINs. Try again in a minute.|A PIN needs 4 to 32 characters.
+Too many wrong PINs. Try again later.|A PIN needs 4 to 32 characters.
 This device is not allowed, or the code was already used.
 The sender is no longer waiting.|That device is not receiving right now.|This device is not receiving right now.
 Use a port from 1024 to 65535, except 53418 to 53421.
@@ -33,7 +33,7 @@ the sender has nothing for this device any more|the sender now offers something 
 some data arrived damaged; fetching it again|some data arrived damaged; the other device will retry
 a file changed after sending started; send it again|a file became shorter while sending|the file changed while sending
 there is no text to send|that text is too long; send it as a file|that text is empty or too long
-there are no files to send|choose at least one file|cannot send a whole disk|that file could not be opened|cannot save the file
+there are no files to send|choose at least one file|cannot send a whole disk|that file could not be opened|cannot save the file|not enough free space
 this is not a Hopdrop code|the Hopdrop code is damaged|that is not Hopdrop|too many deliveries at once""".replace("\n", "|").split("|")
 
 

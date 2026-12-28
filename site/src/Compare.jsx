@@ -9,7 +9,7 @@ const FEATURES = [
   ["Windows and Linux", "Early Windows app, Linux command line only", "Full apps for both", "l"],
   ["Oldest iPhone and Mac systems", "iOS 18, macOS 15", "iOS 13, macOS 11", "l"],
   ["Languages", "33", "More than 50", "l"],
-  ["Track record", "Version 0.1, new", "Years of everyday use", "l"],
+  ["Track record", "Version 0.1.1, new", "Years of everyday use", "l"],
   ["Files, folders, photos and text", "Yes", "Yes"],
   ["Several devices at once", "Yes", "Yes"],
   ["Web link with a PIN", "Yes", "Yes"],

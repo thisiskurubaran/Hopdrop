@@ -130,7 +130,7 @@ struct InviteSheet: View {
                     Image(systemName: on ? "checkmark.square.fill" : "square").font(.title3)
                         .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.outline))
                     VStack(alignment: .leading) {
-                        Text(names[index] ?? original(index)).type(.row).lineLimit(2).foregroundStyle(Theme.text)
+                        Text(names[index] ?? original(index)).type(.row).lineLimit(2).truncationMode(.middle).foregroundStyle(Theme.text)
                         Text((folder.isEmpty ? "" : folder + ", ") + human(file.size))
                             .type(.note).foregroundStyle(Theme.second)
                     }

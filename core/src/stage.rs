@@ -10,7 +10,7 @@ use std::{
 
 use anyhow::{Result, ensure};
 
-use crate::{CHUNK, fatal, source::Item};
+use crate::{CHUNK, fatal, is_hidden, source::Item, system::{ensure_room, mark_received}};
 
 struct Slot {
     path: PathBuf,
@@ -60,7 +60,15 @@ impl Stage {
             .zip(items)
             .map(|(path, item)| Slot::open(files.join(path), item))
             .collect::<Result<_>>()?;
-        Ok(Self { id, folder: folder.to_owned(), dir, slots, _lock: lock })
+        let stage = Self { id, folder: folder.to_owned(), dir, slots, _lock: lock };
+        let missing = (0..items.len()).fold(0u64, |sum, index| sum.saturating_add(stage.remaining(index)));
+        if let Err(error) = ensure_room(folder, missing) {
+            if stage.received() == 0 {
+                let _ = fs::remove_dir_all(&stage.dir);
+            }
+            return Err(error);
+        }
+        Ok(stage)
     }
 
     pub fn offsets(&self) -> Vec<u64> {
@@ -110,6 +118,7 @@ pub(crate) fn move_all(from: &Path, to: &Path) -> Result<Vec<PathBuf>> {
     for entry in entries {
         let name = entry.file_name().to_string_lossy().into_owned();
         let is_dir = entry.file_type()?.is_dir();
+        mark_received(&entry.path());
         let target = claim(to, &name, is_dir)?;
         fs::rename(entry.path(), &target)?;
         saved.push(target);
@@ -210,8 +219,14 @@ fn numbered(name: &str, n: usize, is_dir: bool) -> String {
     }
 }
 
-/// Turn the sender's paths into safe, distinct relative paths. Compared without
-/// case, since Mac, Windows and Android storage usually ignore it.
+/// The same for all names that a system may take for one. Mac, Windows and Android
+/// storage usually ignore case, and the Mac also how accents are written.
+fn same(name: &str) -> String {
+    let compose = icu_normalizer::ComposingNormalizerBorrowed::new_nfc();
+    compose.normalize(&name.to_lowercase()).into_owned()
+}
+
+/// Turn the sender's paths into safe, distinct relative paths.
 pub(crate) fn plan_paths(items: &[Item]) -> Result<Vec<PathBuf>> {
     let (mut files, mut folders) = (HashSet::new(), HashSet::new());
     let mut planned = vec![];
@@ -227,7 +242,7 @@ pub(crate) fn plan_paths(items: &[Item]) -> Result<Vec<PathBuf>> {
         let name = parts.pop().unwrap_or_else(|| "received file".into());
         let mut parent = String::new();
         for part in &parts {
-            parent = format!("{parent}{}/", part.to_lowercase());
+            parent = format!("{parent}{}/", same(part));
             let taken = files.contains(parent.trim_end_matches('/'));
             ensure!(!taken, fatal("the sender listed one name as both a file and a folder"));
             folders.insert(parent.trim_end_matches('/').to_owned());
@@ -235,7 +250,7 @@ pub(crate) fn plan_paths(items: &[Item]) -> Result<Vec<PathBuf>> {
         let name = (0..)
             .map(|n| numbered(&name, n, false))
             .find(|candidate| {
-                let key = format!("{parent}{}", candidate.to_lowercase());
+                let key = format!("{parent}{}", same(candidate));
                 !folders.contains(&key) && files.insert(key)
             })
             .expect("some number is free");
@@ -247,27 +262,29 @@ pub(crate) fn plan_paths(items: &[Item]) -> Result<Vec<PathBuf>> {
 
 /// Reduce one path component to a harmless name.
 fn safe_part(part: &str, top_level: bool) -> String {
-    let cleaned: String = part
+    let mut cleaned: String = part
         .chars()
+        .filter(|c| c.is_control() || !is_hidden(*c))
         .map(|c| if c.is_control() || r#":*?"<>|"#.contains(c) { '_' } else { c })
         .collect();
-    let mut cleaned = cleaned.trim().trim_end_matches('.').to_owned();
-    if top_level {
-        // Do not let a sender drop hidden files into the folder.
-        cleaned = cleaned.trim_start_matches('.').to_owned();
-    }
     // File systems limit names to 255 bytes; keep the end, with its extension.
     while cleaned.len() > 200 {
         cleaned.remove(0);
     }
-    let stem = cleaned.split('.').next().unwrap_or_default().to_ascii_uppercase();
-    let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-        || (stem.len() == 4 && (stem.starts_with("COM") || stem.starts_with("LPT")));
+    // Windows drops spaces and dots at the end, so "a .. ." would become "a".
+    let cleaned = cleaned.trim_end_matches(|c: char| c == '.' || c.is_whitespace()).trim_start();
+    // Do not let a sender drop hidden files into the folder.
+    let hiding = |c: char| top_level && (c == '.' || c.is_whitespace());
+    let cleaned = cleaned.trim_start_matches(hiding);
+    let stem = cleaned.split('.').next().unwrap_or_default().trim_end().to_uppercase();
+    let numbered = stem.strip_prefix("COM").or(stem.strip_prefix("LPT"));
+    let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$" | "CLOCK$")
+        || numbered.is_some_and(|n| n.chars().count() == 1 && n.contains(|c: char| c.is_ascii_digit() || "¹²³".contains(c)));
     if cleaned.is_empty() {
         "received file".into()
     } else if device {
         format!("_{cleaned}")
     } else {
-        cleaned
+        cleaned.to_owned()
     }
 }

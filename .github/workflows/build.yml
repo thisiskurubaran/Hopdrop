@@ -10,12 +10,12 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup update stable && rustup default stable
-      - run: cargo build --release -p hopdrop
+      - run: cargo build --locked --release -p hopdrop
       # Hosted machines may block multicast, so skip the tests that need discovery.
-      - run: cargo test -p hopdrop-core -- --skip nearby
-      - uses: actions/upload-artifact@v7
+      - run: cargo test --locked -p hopdrop-core -- --skip nearby
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hopdrop-${{ matrix.os }}
           path: |
@@ -25,23 +25,23 @@ jobs:
   windows-app:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup update stable && rustup default stable
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
-      - run: cargo build --release -p hopdrop-bridge
+      - run: cargo build --locked --release -p hopdrop-bridge
       - run: dotnet publish windows/Hopdrop -c Release -p:Platform=x64 -o out
       # Compiling is not enough: a missing file or a mistake in the XAML shows only when it opens.
       - run: ./windows/check-start.ps1 -App out/Hopdrop.exe -Pictures pictures
         shell: pwsh
         timeout-minutes: 5
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: hopdrop-windows-pictures
           path: pictures
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hopdrop-windows-app
           path: out

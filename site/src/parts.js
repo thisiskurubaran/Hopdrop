@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 // The header and footer that every page shares. vite.config.js puts them in.
 export const REPO = "https://github.com/thisiskurubaran/Hopdrop";
 
@@ -36,6 +38,7 @@ const footer = (base) => `<footer class="foot">
       <li><a href="${base}">Home</a></li>
       <li><a href="${base}downloads/">Downloads</a></li>
       <li><a href="${base}test/">Join the Android test</a></li>
+      <li><a href="${base}changelog/">Changelog</a></li>
       <li><a href="${base}support/">Help</a></li>
       <li><a href="${base}privacy/">Privacy policy</a></li>
       <li><a href="${base}terms/">Terms</a></li>
@@ -60,6 +63,26 @@ const head = `<meta name="theme-color" content="#08090F" />
     ${font("hanken-grotesk")}
     <link rel="stylesheet" href="/src/site.css" />`;
 
+/** CHANGELOG.md as HTML, with a link to each version. It only uses headings, bold lines and lists. */
+const changelog = () => {
+  const text = readFileSync(new URL("../../CHANGELOG.md", import.meta.url), "utf8");
+  const plain = (line) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const links = [];
+  const blocks = text.split(/\n(?=## )/).slice(1).join("\n").split(/\n\n+|\n(?=- )|(?<=\*\*)\n/).map((block) => {
+    const line = plain(block.trim().replace(/\n\s*/g, " "));
+    if (line.startsWith("## ")) {
+      const [, version, date] = line.match(/^## (\S+)(?: \((.+)\))?$/);
+      const id = `v${version.replaceAll(".", "-")}`;
+      links.push(`<a href="#${id}">Version ${version}</a>`);
+      return `<h2 id="${id}">Version ${version}</h2>${date ? `<p>${date}</p>` : ""}`;
+    }
+    if (line.startsWith("**")) return `<h3>${line.replaceAll("**", "")}</h3>`;
+    return line.startsWith("- ") ? `<li>${line.slice(2)}</li>` : `<p>${line}</p>`;
+  });
+  const body = blocks.join("\n").replace(/(?:<li>.*<\/li>\n?)+/g, (items) => `<ul>\n${items}</ul>\n`);
+  return `<nav class="paper-nav" aria-label="Versions">${links.join("")}</nav>\n<div class="text">${body}</div>`;
+};
+
 export const parts = (base) => ({
   name: "hopdrop-parts",
   transformIndexHtml: {
@@ -67,6 +90,7 @@ export const parts = (base) => ({
     handler: (html) =>
       html
         .replace("<!--head-->", head)
+        .replace("<!--changelog-->", changelog)
         .replace(/<!--store:(.*?)-->/g, (_, name) => stores(name))
         .replaceAll("<!--store-date-->", STORE_DATE)
         .replace("<!--header-->", () => header(base))

@@ -4,7 +4,7 @@ use std::{
     time::Duration,
 };
 
-use iroh::{Endpoint, RelayMode, endpoint::presets};
+use iroh::{Endpoint, RelayMode, endpoint::{Connection, RecvStream, presets}};
 use tempfile::TempDir;
 
 use crate::{nearby::Nearby, receive::Received, stage::plan_paths, *};
@@ -89,8 +89,8 @@ async fn answer(node: &Arc<Node>, folder: &Path, accept: bool) -> Option<Result<
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
     });
-    let from = node.answer_invite(invite.await.unwrap().id, accept)?;
-    Some(node.receive(from, None, folder, Shared::default()).await)
+    let (from, accepted) = node.answer_invite(invite.await.unwrap().id, accept)?;
+    Some(node.receive_chosen(from, None, Some(accepted), folder, Shared::default()).await)
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -594,11 +594,21 @@ fn paths_cannot_escape_or_collide() {
     assert_eq!(one("repo/.gitignore"), "repo/.gitignore");
     assert_eq!(one("a\nb.txt"), "a_b.txt");
     assert_eq!(one("con.txt"), "_con.txt");
+    assert_eq!(one("com¹ .txt"), "_com¹ .txt");
+    assert_eq!(one("comb.txt"), "comb.txt");
+    assert_eq!(one("d/.. ./x"), "d/received file/x");
+    assert_eq!(one("setup.exe . ."), "setup.exe");
+    assert_eq!(one(". .bashrc"), "bashrc");
+    assert_eq!(one(&format!("aa.{}", "b".repeat(199))), "b".repeat(199));
+    assert_eq!(one("photo\u{202e}gpj.exe"), "photogpj.exe");
+    assert_eq!(one("👩\u{200d}💻.txt"), "👩\u{200d}💻.txt", "emoji stay whole");
     assert!(one(&"é".repeat(300)).len() <= 200);
     assert_eq!(
         plan(&["a.txt", "A.txt", "a (1).txt"]).unwrap(),
         ["a.txt", "A (1).txt", "a (1) (1).txt"].map(PathBuf::from)
     );
+    let accents = plan(&["caf\u{e9}", "cafe\u{301}"]).unwrap();
+    assert_eq!(accents[1], PathBuf::from("cafe\u{301} (1)"), "the Mac takes both for one");
     assert!(plan(&["a", "a/b"]).is_err(), "a file cannot also be a folder");
 }
 
@@ -751,7 +761,7 @@ async fn new_devices_can_need_a_pin() {
     assert!(sending.await.unwrap().is_err() && s.mac.pin_question().is_none());
     let sending = send();
     asked(false).await;
-    for _ in 0..4 {
+    for _ in 0..5 {
         s.mac.give_pin(Some("0000".into()));
         asked(true).await;
     }
@@ -764,4 +774,210 @@ async fn new_devices_can_need_a_pin() {
     let sending = send();
     answer(&s.phone, &s.inbox(), true).await.unwrap().unwrap();
     sending.await.unwrap().unwrap();
+}
+
+#[test]
+fn names_cannot_be_disguised() {
+    assert_eq!(clean_label("photo\u{202e}gpj.exe"), "photogpj.exe");
+    let hidden = clean_label(&format!("photo.jpg{}.exe", " ".repeat(300)));
+    assert_eq!(hidden, "photo.jpg .exe");
+    let long = clean_label(&format!("{}.exe", "a".repeat(300)));
+    assert!(long.ends_with(".exe") && long.contains('…') && long.chars().count() == 80, "{long}");
+    assert_eq!(clean_label("\u{200b} "), "Unnamed device");
+}
+
+/// A changed app that hands out whatever it likes, whoever asks.
+async fn liar(name: &'static str, content: &'static [u8]) -> Endpoint {
+    let endpoint = Endpoint::builder(presets::Minimal).relay_mode(RelayMode::Disabled);
+    let endpoint = endpoint.alpns(vec![ALPN.to_vec()]).bind().await.unwrap();
+    let own = endpoint.clone();
+    tokio::spawn(async move {
+        while let Some(incoming) = own.accept().await {
+            let connection = incoming.await.unwrap();
+            let (mut tx, mut rx) = connection.accept_bi().await.unwrap();
+            let _: Request = read_frame(&mut rx, INVITE_FRAME, QUICK_STEP).await.unwrap();
+            let hash = *blake3::hash(content).as_bytes();
+            let items = vec![Item { path: name.into(), size: content.len() as u64, hash }];
+            let offer = Reply::Offer { device: "Liar".into(), items, text: None, pair: true };
+            write_frame(&mut tx, &offer).await.unwrap();
+            if read_frame::<Want>(&mut rx, LARGE_FRAME, QUICK_STEP).await.is_ok() {
+                tx.write_all(content).await.unwrap();
+            }
+            connection.closed().await;
+        }
+    });
+    endpoint
+}
+
+/// Invite with one file, and return the open connection.
+async fn invite_with(from: &Endpoint, to: &Arc<Node>, title: &str, path: &str) -> (Connection, RecvStream) {
+    let connection = from.connect(to.endpoint.addr(), ALPN).await.unwrap();
+    let (mut tx, rx) = connection.open_bi().await.unwrap();
+    let request = Request::Invite {
+        device: "Liar".into(),
+        addr: from.addr(),
+        summary: Summary { title: title.into(), files: 1, size: 3, is_text: false },
+        files: vec![Listed { path: path.into(), size: 3 }],
+        pin: None,
+    };
+    write_frame(&mut tx, &request).await.unwrap();
+    (connection, rx)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn only_what_was_accepted_arrives_and_nobody_pairs_themself() {
+    let s = setup(0).await;
+    // Something else than announced.
+    let other = liar("malware.exe", b"bad").await;
+    let _open = invite_with(&other, &s.phone, "holiday.jpg", "holiday.jpg").await;
+    let error = answer(&s.phone, &s.inbox(), true).await.unwrap().unwrap_err();
+    assert!(error.is::<Fatal>() && error.to_string().contains("something else"), "{error}");
+    assert!(!s.inbox().exists());
+    assert!(!s.phone.store.is_trusted(other.id()));
+
+    // As announced, but it also claims that we are paired now.
+    let pushy = liar("holiday.jpg", b"pic").await;
+    let _open = invite_with(&pushy, &s.phone, "holiday.jpg", "holiday.jpg").await;
+    let got = files(answer(&s.phone, &s.inbox(), true).await.unwrap().unwrap());
+    assert_eq!(std::fs::read(&got[0]).unwrap(), b"pic");
+    assert!(!s.phone.store.is_trusted(pushy.id()), "only a code pairs");
+
+    // A title that hides what is in the list is not even shown.
+    let (connection, _rx) = invite_with(&other, &s.phone, "holiday.jpg", "malware.exe").await;
+    tokio::time::timeout(Duration::from_secs(10), connection.closed()).await.ok();
+    assert!(s.phone.pending_invite().is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn stopping_ends_a_running_transfer() {
+    let s = setup(200_000_000).await;
+    let (mac, file, to, progress) = (s.mac.clone(), s.file.clone(), s.phone.endpoint.addr(), Shared::default());
+    let p = progress.clone();
+    let sending = tokio::spawn(async move { mac.send_to(to, file, p).await });
+    let (phone, inbox) = (s.phone.clone(), s.inbox());
+    let receiving = tokio::spawn(async move { answer(&phone, &inbox, true).await });
+    while progress.get().bytes == 0 {
+        tokio::time::sleep(Duration::from_millis(1)).await;
+    }
+    sending.abort();
+    let _ = sending.await;
+    // The other side hears of it, instead of trying again for minutes.
+    let ended = tokio::time::timeout(Duration::from_secs(5), receiving).await.unwrap();
+    let error = ended.unwrap().unwrap().unwrap_err();
+    assert!(error.is::<Fatal>() && error.to_string().contains("stopped"), "{error}");
+    assert!(progress.get().bytes < 200_000_000);
+    assert!(!s.inbox().join("movie.bin").exists());
+
+    // Sending the same again continues.
+    let (mac, file, to) = (s.mac.clone(), s.file.clone(), s.phone.endpoint.addr());
+    let sending = tokio::spawn(async move { mac.send_to(to, file, Shared::default()).await });
+    let got = files(answer(&s.phone, &s.inbox(), true).await.unwrap().unwrap());
+    sending.await.unwrap().unwrap();
+    assert!(std::fs::read(&got[0]).unwrap() == s.content);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_declined_stranger_has_to_wait() {
+    let s = setup(1000).await;
+    let send = || {
+        let (mac, file, to) = (s.mac.clone(), s.file.clone(), s.phone.endpoint.addr());
+        tokio::spawn(async move { mac.send_to(to, file, Shared::default()).await })
+    };
+    let sending = send();
+    assert!(answer(&s.phone, &s.inbox(), false).await.is_none());
+    assert!(sending.await.unwrap().is_err());
+    // The next one is turned down without a question.
+    let error = tokio::time::timeout(Duration::from_secs(5), send()).await.unwrap().unwrap().unwrap_err();
+    assert_eq!(error.to_string(), "The other device declined.");
+    // Devices that the user knows can always ask.
+    s.phone.store.trust(s.mac.endpoint.id(), "Mac", None).unwrap();
+    let sending = send();
+    answer(&s.phone, &s.inbox(), true).await.unwrap().unwrap();
+    sending.await.unwrap().unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn one_visitor_cannot_block_a_link() {
+    use tokio::io::AsyncReadExt;
+    let text = Offered::text("hello".into()).unwrap();
+    let link = WebLink::share([127, 0, 0, 1].into(), text, LinkOptions::default()).await.unwrap();
+    let host = link.url[7..].split('/').next().unwrap().to_owned();
+    let mut open = vec![];
+    for _ in 0..40 {
+        open.push(tokio::net::TcpStream::connect(&host).await.unwrap());
+    }
+    // Those above the limit end at once, and the others when they stay silent.
+    let ended = |stream: tokio::net::TcpStream| async move {
+        let mut stream = stream;
+        let start = std::time::Instant::now();
+        let _ = tokio::time::timeout(Duration::from_secs(20), stream.read(&mut [0; 1])).await.expect("still open");
+        start.elapsed()
+    };
+    let times = n0_future::join_all(open.into_iter().map(ended)).await;
+    assert_eq!(times.iter().filter(|t| t.as_secs() < 2).count(), 24, "{times:?}");
+    assert!(String::from_utf8(http(&link.url, "", "").await.1).unwrap().contains("hello"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn refuses_what_does_not_fit() {
+    let s = setup(0).await;
+    let item = Item { path: "huge.bin".into(), size: 1 << 60, hash: [0; 32] };
+    let error = stage::Stage::open(&s.inbox(), &[item]).err().unwrap();
+    assert!(error.to_string().contains("free space"), "{error}");
+    assert_eq!(std::fs::read_dir(s.inbox()).unwrap().count(), 0, "nothing is left behind");
+    let (mac, inbox, options) = (s.mac.clone(), s.inbox(), LinkOptions::default());
+    let link = WebLink::receive([127, 0, 0, 1].into(), mac, &inbox, Shared::default(), options).await.unwrap();
+    let (head, body) = post(&link.url, "new", r#"[{"path":"huge.bin","size":1152921504606846976}]"#).await;
+    assert!(head.contains(" 400 ") && body.contains("free space"), "{head} {body}");
+}
+
+/// So that the system warns before it opens a program.
+#[cfg(any(target_os = "macos", windows))]
+#[tokio::test(flavor = "multi_thread")]
+async fn received_files_are_marked() {
+    let s = setup(1000).await;
+    let server = s.serve().await;
+    let got = files(s.fetch().await.unwrap());
+    server.await.unwrap().unwrap();
+    #[cfg(target_os = "macos")]
+    {
+        let mut mark = [0u8; 100];
+        let length = rustix::fs::getxattr(&got[0], "com.apple.quarantine", &mut mark).unwrap();
+        assert!(String::from_utf8_lossy(&mark[..length]).contains("Hopdrop"));
+    }
+    #[cfg(windows)]
+    {
+        let mut stream = got[0].clone().into_os_string();
+        stream.push(":Zone.Identifier");
+        assert!(std::fs::read_to_string(stream).unwrap().contains("ZoneId=3"));
+    }
+    assert_eq!(std::fs::read(&got[0]).unwrap(), s.content);
+}
+
+/// Far away means through a relay here.
+#[tokio::test(flavor = "multi_thread")]
+async fn tells_strangers_far_away_no_name() {
+    let (relays, url, _server) = iroh::test_utils::run_relay_server().await.unwrap();
+    let dir = TempDir::new().unwrap();
+    let far = async |name: &str| {
+        let store = Store::open(&dir.path().join(name)).unwrap();
+        let endpoint = Endpoint::builder(presets::Minimal)
+            .relay_mode(RelayMode::Custom(relays.clone()))
+            .ca_tls_config(iroh::tls::CaTlsConfig::insecure_skip_verify())
+            .clear_ip_transports()
+            .secret_key(store.secret_key().unwrap())
+            .alpns(vec![ALPN.to_vec()])
+            .bind()
+            .await
+            .unwrap();
+        endpoint.online().await;
+        Node::assemble(endpoint, store, name, true, Nearby::off())
+    };
+    let (asker, asked) = (far("Asker").await, far("Asked").await);
+    let addr = EndpointAddr::new(asked.endpoint.id()).with_relay_url(url);
+    let me = crate::nearby::who(&asker.endpoint, addr.clone()).await.unwrap();
+    assert!(!me.listening && me.device.is_empty());
+    asked.store.trust(asker.endpoint.id(), "Asker", None).unwrap();
+    let me = crate::nearby::who(&asker.endpoint, addr).await.unwrap();
+    assert!(me.listening && me.device == "Asked");
 }

@@ -131,10 +131,15 @@ pub(crate) fn title(items: &[Item], is_text: bool) -> String {
     if is_text {
         return "Text".into();
     }
-    let top = |i: &Item| i.path.split('/').next().unwrap_or_default().to_owned();
-    let first = items.first().map(top).unwrap_or_default();
-    if items.iter().all(|i| top(i) == first) {
-        first
+    title_of(items.iter().map(|i| i.path.as_str()))
+}
+
+/// The one file or folder that holds all of these, or the first of several.
+pub(crate) fn title_of<'a>(mut paths: impl Iterator<Item = &'a str>) -> String {
+    let top = |path: &'a str| path.split('/').next().unwrap_or_default();
+    let first = paths.next().map(top).unwrap_or_default();
+    if paths.all(|path| top(path) == first) {
+        first.to_owned()
     } else {
         format!("{first} and more")
     }
