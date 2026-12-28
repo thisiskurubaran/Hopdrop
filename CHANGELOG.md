@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.1 (28 December 2026)
+
+Please update: this fixes security problems in 0.1.
+
+**Security**
+- Only what you accepted is received. A sender can no longer swap the files
+- Only a code pairs two devices. A sender can no longer do it by itself
+- Hidden characters can no longer disguise a file name
+- Mac and Windows warn before opening a program you received
+- Longer waits after wrong PINs, and after an invitation you declined
+- One visitor can no longer block a web link
+- Devices on other networks no longer learn your device's name, unless you know them
+- Transfers that would fill the disk are refused
+
+**Fixed**
+- Stop now really stops sending, and the other device hears of it
+- File names that Windows or the Mac treat as the same no longer clash
+
 ## 0.1
 
 What Hopdrop can do:

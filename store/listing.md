@@ -38,9 +38,15 @@ YOURS
 
 Both devices need Hopdrop, unless you use a web link. To connect different networks, Hopdrop uses public relay servers, which cannot read what you send.
 
-# Release notes (0.1)
+# Release notes (0.1.1)
 
-First release.
+Please update: this fixes security problems.
+• You receive only the files you accepted
+• Only a code pairs two devices
+• Names can no longer disguise a program as a picture
+• Longer waits after wrong PINs and declined requests
+• Stop now really stops sending
+• Transfers that would fill the phone are refused
 
 # App content answers (proposed; you confirm them)
 

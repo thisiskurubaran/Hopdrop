@@ -23,6 +23,7 @@ export default defineConfig(({ isSsrBuild }) => ({
             "privacy/index.html",
             "terms/index.html",
             "support/index.html",
+            "changelog/index.html",
             "licenses/index.html",
           ].map(page),
         },
