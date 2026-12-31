@@ -3,10 +3,12 @@ name: Hopdrop
 options:
   bundleIdPrefix: app.hopdrop.in
   deploymentTarget: { macOS: "15.0", iOS: "18.0" }
+# Store is Release as the App Store wants it: signed, and in a sandbox on the Mac.
+configs: { Debug: debug, Release: release, Store: release }
 settings:
   SWIFT_VERSION: "5.0"
   MARKETING_VERSION: "0.1.1"
-  CURRENT_PROJECT_VERSION: 2
+  CURRENT_PROJECT_VERSION: 4
   ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   ARCHS: arm64
   ENABLE_USER_SCRIPT_SANDBOXING: true
@@ -26,17 +28,23 @@ targets:
     sources: [Shared, Hopdrop.icon, Share/Inbox.swift]
     dependencies: [{ target: HopdropShare }]
     settings:
-      ASSETCATALOG_COMPILER_APPICON_NAME: Hopdrop
-      PRODUCT_BUNDLE_IDENTIFIER: app.hopdrop.in
-      CODE_SIGN_IDENTITY: Apple Development
-      "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
-      SWIFT_OBJC_BRIDGING_HEADER: Shared/Hopdrop.h
-      OTHER_LDFLAGS: [-lhopdrop, -lresolv, -framework, SystemConfiguration, -framework, Security, -framework, Network]
-      "LIBRARY_SEARCH_PATHS[sdk=macosx*]": ../target/release
-      "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": ../target/aarch64-apple-ios-sim/release
-      "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": ../target/aarch64-apple-ios/release
-      "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": Phone-group.entitlements
-      "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": true
+      configs:
+        Store:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: STORE
+          "CODE_SIGN_IDENTITY[sdk=macosx*]": Apple Development
+          "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Mac-store.entitlements
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: Hopdrop
+        PRODUCT_BUNDLE_IDENTIFIER: app.hopdrop.in
+        CODE_SIGN_IDENTITY: Apple Development
+        "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
+        SWIFT_OBJC_BRIDGING_HEADER: Shared/Hopdrop.h
+        OTHER_LDFLAGS: [-lhopdrop, -lresolv, -framework, SystemConfiguration, -framework, Security, -framework, Network]
+        "LIBRARY_SEARCH_PATHS[sdk=macosx*]": ../target/release
+        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": ../target/aarch64-apple-ios-sim/release
+        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": ../target/aarch64-apple-ios/release
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": Phone-group.entitlements
+        "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": true
     info:
       path: Info.plist
       properties:
@@ -75,11 +83,17 @@ targets:
     supportedDestinations: [iOS, macOS]
     sources: [Share]
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: app.hopdrop.in.share
-      "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": Phone-group.entitlements
-      # Extensions must be sandboxed on the Mac.
-      "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": MacShare.entitlements
-      "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": true
+      configs:
+        Store:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: STORE
+          "CODE_SIGN_IDENTITY[sdk=macosx*]": Apple Development
+          "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": MacShare-store.entitlements
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.hopdrop.in.share
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": Phone-group.entitlements
+        # Extensions must be sandboxed on the Mac.
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": MacShare.entitlements
+        "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": true
     info:
       path: Share-Info.plist
       properties:

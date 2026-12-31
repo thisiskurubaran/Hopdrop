@@ -109,16 +109,24 @@ struct SettingsView: View {
 /// Asks the system each time, because these can be changed there too.
 private struct SystemSettings: View {
     @State private var on = SMAppService.mainApp.status == .enabled
+    #if !STORE
     @State private var shares = false
+    #endif
 
     var body: some View {
         Section {
             Toggle(isOn: Binding(get: { on }, set: change)) {
                 SettingLabel(title: t("Open at login"), detail: t("Waits in the menu bar, ready to receive."), icon: "power")
             }
+            #if STORE
+            // Apps from the App Store may not switch this themselves.
+            OutsideRow(title: t("Show in the share menu"), detail: t("For sending from other apps."), icon: "square.and.arrow.up",
+                       to: "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.share-services")
+            #else
             Toggle(isOn: Binding(get: { shares }, set: offer)) {
                 SettingLabel(title: t("Show in the share menu"), detail: t("For sending from other apps."), icon: "square.and.arrow.up")
             }
+            #endif
         }
         .task { refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
@@ -126,9 +134,12 @@ private struct SystemSettings: View {
 
     private func refresh() {
         on = SMAppService.mainApp.status == .enabled
+        #if !STORE
         Task { shares = await ShareMenu.isOn }
+        #endif
     }
 
+    #if !STORE
     private func offer(_ wanted: Bool) {
         shares = wanted
         Task {
@@ -136,6 +147,7 @@ private struct SystemSettings: View {
             refresh()
         }
     }
+    #endif
 
     private func change(_ wanted: Bool) {
         do {
@@ -147,6 +159,7 @@ private struct SystemSettings: View {
     }
 }
 
+#if !STORE
 /// The system leaves new extensions out of the share menu until the user adds them.
 private enum ShareMenu {
     private static let id = (Bundle.main.bundleIdentifier ?? "") + ".share"
@@ -166,6 +179,7 @@ private enum ShareMenu {
         }.value
     }
 }
+#endif
 
 struct HelpWindow: View {
     @State private var pages: [HelpPage] = []

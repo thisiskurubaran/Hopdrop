@@ -57,7 +57,7 @@ final class Model: ObservableObject {
         #else
         let kind = FileManager.SearchPathDirectory.documentDirectory
         #endif
-        return FileManager.default.urls(for: kind, in: .userDomainMask)[0]
+        return FileManager.default.urls(for: kind, in: .userDomainMask)[0].resolvingSymlinksInPath()
     }()
 
     private init() {
@@ -84,7 +84,7 @@ final class Model: ObservableObject {
             "device": environment["HOPDROP_NAME"] ?? name,
             "kind": kind, "model": model,
         ])
-        #if os(iOS)
+        #if os(iOS) || STORE
         restoreFolder()
         #endif
         Task { await poll() }
@@ -92,7 +92,7 @@ final class Model: ObservableObject {
 
     func setFolder(_ url: URL?) {
         let path: Any = url?.path ?? NSNull()
-        #if os(iOS)
+        #if os(iOS) || STORE
         // Only a bookmark gives access again after a restart.
         guard let url else {
             UserDefaults.standard.removeObject(forKey: Self.folderKey)
@@ -100,25 +100,36 @@ final class Model: ObservableObject {
         }
         do {
             guard url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
-            UserDefaults.standard.set(try url.bookmarkData(), forKey: Self.folderKey)
+            UserDefaults.standard.set(try url.bookmarkData(options: Self.making), forKey: Self.folderKey)
         } catch { return self.error = error.localizedDescription }
         #endif
         send(["do": "folder", "path": path])
     }
 
-    #if os(iOS)
+    #if os(iOS) || STORE
+    #if os(macOS)
+    private static let making: URL.BookmarkCreationOptions = .withSecurityScope
+    private static let using: URL.BookmarkResolutionOptions = .withSecurityScope
+    #else
+    private static let making: URL.BookmarkCreationOptions = []
+    private static let using: URL.BookmarkResolutionOptions = []
+    #endif
+
     private func restoreFolder() {
         guard let bookmark = UserDefaults.standard.data(forKey: Self.folderKey) else { return }
         var stale = false
-        if let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale),
+        if let url = try? URL(resolvingBookmarkData: bookmark, options: Self.using, bookmarkDataIsStale: &stale),
            url.startAccessingSecurityScopedResource() {
-            if stale, let fresh = try? url.bookmarkData() { UserDefaults.standard.set(fresh, forKey: Self.folderKey) }
+            if stale, let fresh = try? url.bookmarkData(options: Self.making) { UserDefaults.standard.set(fresh, forKey: Self.folderKey) }
             send(["do": "folder", "path": url.path])
         } else {
             setFolder(nil)
             error = t("The folder you chose is gone, so files go to Hopdrop’s own folder again.")
         }
     }
+    #endif
+
+    #if os(iOS)
 
     /// Received pictures go to Photos, if the user wants that.
     private func fillGallery(_ status: Status) {
@@ -321,6 +332,15 @@ final class Model: ObservableObject {
     func cancel() { send(["do": "cancel"]) }
     func setLocalOnly(_ on: Bool) { send(["do": "local_only", "on": on]) }
     func find(_ address: String) { send(["do": "find", "address": address]) }
+    #if os(iOS)
+    /// Without Apple's multicast permission, others are only found by asking every address.
+    func searchWhileAlone() async {
+        while !Task.isCancelled {
+            if status?.nearby.isEmpty != false { rescan() }
+            try? await Task.sleep(for: .seconds(15))
+        }
+    }
+    #endif
     func rescan() { send(["do": "rescan"]) }
     func answer(_ visitor: Visitor, accept: Bool) {
         send(["do": "answer_visitor", "id": visitor.id, "accept": accept])
