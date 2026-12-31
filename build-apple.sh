@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build the app for the Mac, or with "sim" for the iPhone and iPad simulators. "phone"
 # prepares the project for a real iPhone or iPad, which Xcode then signs and installs.
-# "dmg" builds the Mac app and packs it for other people.
+# "dmg" builds the Mac app and packs it for other people. "store" makes the archives for
+# the App Store, which Xcode signs and uploads: open them, or see docs/building.md.
 # Needs Xcode, and xcodegen (brew install xcodegen).
 set -eu
 cd "$(dirname "$0")"
@@ -26,8 +27,23 @@ phone)
     (cd apple && xcodegen --quiet)
     echo "Now open apple/Hopdrop.xcodeproj, pick Hopdrop and your iPhone or iPad, and press Run."
     exit ;;
+store)
+    export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$PWD=/hopdrop"
+    MACOSX_DEPLOYMENT_TARGET=15.0 cargo build --locked --release -p hopdrop-bridge
+    rm -f target/release/libhopdrop.dylib
+    IPHONEOS_DEPLOYMENT_TARGET=18.0 cargo rustc --locked --release -p hopdrop-bridge \
+        --target aarch64-apple-ios --lib --crate-type staticlib
+    cd apple
+    xcodegen --quiet
+    for system in iOS macOS; do
+        xcodebuild archive -project Hopdrop.xcodeproj -scheme Hopdrop -configuration Store \
+            -destination "generic/platform=$system" -derivedDataPath build -quiet \
+            -archivePath "build/store/Hopdrop-$system.xcarchive" -allowProvisioningUpdates
+        echo "Built apple/build/store/Hopdrop-$system.xcarchive"
+    done
+    exit ;;
 *)
-    echo "usage: $0 [mac|dmg|sim|phone]" >&2
+    echo "usage: $0 [mac|dmg|sim|phone|store]" >&2
     exit 2 ;;
 esac
 

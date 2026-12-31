@@ -2,7 +2,7 @@ import Foundation
 
 /// Where the share extension leaves things for the app.
 enum Inbox {
-    #if os(iOS)
+    #if os(iOS) || STORE
     static let group = "group.app.hopdrop"
     #endif
     static let link = URL(string: "hopdrop://shared")!
@@ -10,7 +10,7 @@ enum Inbox {
     private static let placeFile = ".place"
 
     private static var folder: URL? {
-        #if os(macOS)
+        #if os(macOS) && !STORE
         // The extension may use only this folder. Its own home is elsewhere, so ask for the user's.
         guard let home = getpwuid(getuid())?.pointee.pw_dir else { return nil }
         return URL(filePath: String(cString: home)).appending(path: "Library/Caches/app.hopdrop.in/Shared")

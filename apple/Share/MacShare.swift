@@ -34,7 +34,12 @@ final class ShareViewController: NSViewController {
         if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier),
            let url = try await url(from: provider, UTType.fileURL) {
             // Files that only live for the moment are copied. All others stay where they are.
+            #if STORE
+            // The app may not read them there. On the same disk a copy takes no space.
+            let passing = true
+            #else
             let passing = ["/Library/Containers/", "/var/folders/", "/Library/Group Containers/"].contains { url.path.contains($0) }
+            #endif
             return passing ? try Inbox.put(file: url) : try Inbox.put(place: url)
         }
         if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier), let url = try await url(from: provider, UTType.url) {

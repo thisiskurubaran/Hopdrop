@@ -5,8 +5,10 @@
 - The Linux and Windows command lines are built and tested on GitHub
   (`.github/workflows/build.yml`), but have not been tried by hand.
 - The Mac app is not notarized, so other Macs will warn before opening it.
-- iPhones need Apple's multicast permission to find nearby devices. Without it,
-  use codes. iOS also pauses transfers soon after the app leaves the screen.
+- iPhones and iPads need Apple's multicast permission to hear nearby devices.
+  Without it, they ask every address in a network of up to 254 devices, every
+  15 seconds until one answers. Elsewhere, use codes.
+- iOS pauses transfers soon after the app leaves the screen.
 - One transfer at a time. The phone app must be open to be offered something.
 - A nearby device can call itself anything. Pair by code when that matters.
 - Web links are plain HTTP unless "Encrypt" is on. Someone watching the network

@@ -42,6 +42,7 @@ struct ContentView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         #if os(iOS)
+        .task(id: phase) { if phase == .active { await model.searchWhileAlone() } }
         .transferBar(model.busy && (page == .settings || page == .scan) ? model.status?.progress : nil) { showTransfer() }
         #endif
         .dropDestination(for: URL.self) { urls, _ in

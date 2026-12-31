@@ -32,6 +32,9 @@ It is one app for all three, with the ID `app.hopdrop.in` and one target, Hopdro
 - `./build-apple.sh` builds it for the Mac into `apps/`.
 - `./build-apple.sh dmg` builds it for other people, as a disk image in `apps/`.
   It is not notarized, which needs a "Developer ID" certificate.
+- `./build-apple.sh store` archives it for the App Store into `apple/build/store`,
+  for iPhone and iPad and for the Mac. It uses the configuration Store, which runs
+  the Mac app in Apple's sandbox. Raise `CURRENT_PROJECT_VERSION` for every upload.
 - `./build-apple.sh sim` builds it for the iPhone and iPad simulators. This needs
   `rustup target add aarch64-apple-ios-sim`.
 - `./test-phone.sh` taps through the app in an iPhone simulator, and
